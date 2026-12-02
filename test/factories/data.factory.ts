@@ -14,16 +14,25 @@ interface UserOptions {
   role?: 'PATIENT' | 'DOCTOR' | 'ADMIN';
   emailVerified?: boolean;
   banned?: boolean;
+  email?: string;
+  passwordHash?: string;
 }
 
 export async function insertUser(
   db: NodePgDatabase,
-  { role = 'PATIENT', emailVerified = true, banned = false }: UserOptions = {},
+  {
+    role = 'PATIENT',
+    emailVerified = true,
+    banned = false,
+    email = `${randomUUID()}@example.test`,
+    passwordHash,
+  }: UserOptions = {},
 ): Promise<string> {
   const [user] = await db
     .insert(users)
     .values({
-      email: `${randomUUID()}@example.test`,
+      email,
+      passwordHash,
       role,
       firstName: 'Test',
       lastName: role,
@@ -36,14 +45,16 @@ export async function insertUser(
 
 export async function insertDoctor(
   db: NodePgDatabase,
-  options: { active?: boolean; banned?: boolean } = {},
+  options: { active?: boolean; banned?: boolean; userId?: string } = {},
 ): Promise<string> {
   const [specialty] = await db.select({ id: specialties.id }).from(specialties).limit(1);
   const [clinic] = await db.select({ id: clinics.id }).from(clinics).limit(1);
   const [profile] = await db
     .insert(doctorProfiles)
     .values({
-      userId: await insertUser(db, { role: 'DOCTOR', banned: options.banned }),
+      userId:
+        options.userId ??
+        (await insertUser(db, { role: 'DOCTOR', banned: options.banned })),
       specialtyId: specialty.id,
       clinicId: clinic.id,
       isActive: options.active ?? true,

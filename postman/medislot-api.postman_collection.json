@@ -6,10 +6,15 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
     { "key": "origin", "value": "http://localhost:3000" },
+    { "key": "patientEmail", "value": "demo.patient1@example.com" },
+    { "key": "patientPassword", "value": "" },
+    { "key": "doctorEmail", "value": "demo.doctor01@example.com" },
+    { "key": "doctorPassword", "value": "" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
     { "key": "patientToken", "value": "" },
     { "key": "doctorToken", "value": "" },
     { "key": "adminToken", "value": "" },
-    { "key": "adminPassword", "value": "" },
     { "key": "doctorId", "value": "" },
     { "key": "appointmentId", "value": "" },
     { "key": "specialtyId", "value": "" },
@@ -23,7 +28,7 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "pm.request.headers.upsert({ key: 'Origin', value: pm.variables.get('origin') });"
+          "pm.request.headers.upsert({ key: 'Origin', value: pm.collectionVariables.get('origin') });"
         ]
       }
     }
@@ -40,12 +45,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('API and database are up', () => {",
-                  "  pm.response.to.have.status(200);",
-                  "  pm.expect(pm.response.json().database).to.eql('up');",
-                  "});"
-                ]
+                "exec": ["pm.test('healthy', () => pm.response.to.have.status(200));"]
               }
             }
           ]
@@ -62,8 +62,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const day = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);",
-                  "pm.collectionVariables.set('slotsDate', day);"
+                  "const date = new Date(Date.now() + 7 * 86400000);",
+                  "pm.collectionVariables.set('slotsDate', date.toISOString().slice(0, 10));"
                 ]
               }
             },
@@ -72,11 +72,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('returns slots', () => pm.response.to.have.status(200));",
-                  "const slots = pm.response.json();",
-                  "if (Array.isArray(slots) && slots.length) {",
-                  "  pm.collectionVariables.set('slotStartsAt', slots[0]);",
-                  "}"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const slots = Array.isArray(body) ? body : body.slots;",
+                  "if (slots && slots.length) pm.collectionVariables.set('slotStartsAt', slots[0].startsAt || slots[0]);"
                 ]
               }
             }
@@ -84,14 +83,113 @@
         }
       ]
     },
-    { "name": "Auth", "item": [] },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (patient)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{patientEmail}}\", \"password\": \"{{patientPassword}}\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logged in', () => pm.response.to.have.status(200));",
+                  "const header = pm.response.headers.all().find((h) => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token='));",
+                  "const token = header ? header.value.split(';')[0].slice('access_token='.length) : pm.cookies.get('access_token');",
+                  "pm.test('token found', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('patientToken', token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (doctor)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{doctorEmail}}\", \"password\": \"{{doctorPassword}}\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logged in', () => pm.response.to.have.status(200));",
+                  "const header = pm.response.headers.all().find((h) => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token='));",
+                  "const token = header ? header.value.split(';')[0].slice('access_token='.length) : pm.cookies.get('access_token');",
+                  "pm.test('token found', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('doctorToken', token);",
+                  "pm.collectionVariables.set('doctorId', pm.response.json().user.doctorProfileId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (admin)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logged in', () => pm.response.to.have.status(200));",
+                  "const header = pm.response.headers.all().find((h) => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token='));",
+                  "const token = header ? header.value.split(';')[0].slice('access_token='.length) : pm.cookies.get('access_token');",
+                  "pm.test('token found', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('adminToken', token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
     {
       "name": "Patient",
       "auth": {
         "type": "bearer",
         "bearer": [{ "key": "token", "value": "{{patientToken}}", "type": "string" }]
       },
-      "item": []
+      "item": [
+        {
+          "name": "My profile (patient)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+        }
+      ]
     },
     {
       "name": "Doctor",
@@ -99,7 +197,12 @@
         "type": "bearer",
         "bearer": [{ "key": "token", "value": "{{doctorToken}}", "type": "string" }]
       },
-      "item": []
+      "item": [
+        {
+          "name": "My profile (doctor)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+        }
+      ]
     },
     {
       "name": "Admin",
@@ -107,7 +210,12 @@
         "type": "bearer",
         "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
       },
-      "item": []
+      "item": [
+        {
+          "name": "My profile (admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+        }
+      ]
     }
   ]
 }

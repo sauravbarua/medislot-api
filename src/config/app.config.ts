@@ -41,4 +41,32 @@ export class AppConfig {
   get cancellationCutoffHours(): number {
     return this.config.get('CANCELLATION_CUTOFF_HOURS', { infer: true });
   }
+
+  get jwtAccessSecret(): string {
+    return this.config.get('JWT_ACCESS_SECRET', { infer: true });
+  }
+
+  get accessTokenTtlSeconds(): number {
+    return this.config.get('ACCESS_TOKEN_TTL_MINUTES', { infer: true }) * 60;
+  }
+
+  get refreshTokenTtlDays(): number {
+    return this.config.get('REFRESH_TOKEN_TTL_DAYS', { infer: true });
+  }
+
+  get bcryptCost(): number {
+    return this.config.get('BCRYPT_COST', { infer: true });
+  }
+
+  get adminEmail(): string {
+    return this.config.get('ADMIN_EMAIL', { infer: true });
+  }
+
+  get adminPassword(): string {
+    return this.config.get('ADMIN_PASSWORD', { infer: true });
+  }
+
+  get demoPassword(): string | undefined {
+    return this.config.get('DEMO_PASSWORD', { infer: true });
+  }
 }

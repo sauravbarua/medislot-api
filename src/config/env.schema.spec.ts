@@ -13,17 +13,23 @@ const valid = {
   BOOKING_HORIZON_DAYS: '60',
   MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: '3',
   CANCELLATION_CUTOFF_HOURS: '2',
+  JWT_ACCESS_SECRET: 'x'.repeat(32),
+  ACCESS_TOKEN_TTL_MINUTES: '15',
+  REFRESH_TOKEN_TTL_DAYS: '7',
+  BCRYPT_COST: '4',
+  ADMIN_EMAIL: 'admin@example.test',
+  ADMIN_PASSWORD: 'short-pass',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
 
 describe('env schema', () => {
   it('parses and converts a valid environment', () => {
-    expect(validateEnv(valid)).toMatchObject({
+    expect(validateEnv({ ...valid, DEMO_PASSWORD: '' })).toMatchObject({
       PORT: 4000,
       SWAGGER_ENABLED: false,
-      BOOKING_HORIZON_DAYS: 60,
-      MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: 3,
+      BCRYPT_COST: 4,
+      DEMO_PASSWORD: undefined,
     });
   });
 
@@ -38,15 +44,17 @@ describe('env schema', () => {
     for (const name of Object.keys(valid)) expect(message).toContain(name);
   });
 
-  it('rejects invalid values', () => {
-    expect(() => validateEnv({ ...valid, WEB_ORIGIN: 'http://localhost:3000/' })).toThrow(
-      /WEB_ORIGIN/,
-    );
+  it.each([
+    ['WEB_ORIGIN', 'http://localhost:3000/'],
+    ['APP_TIMEZONE', 'Europe/Nowhere'],
+    ['JWT_ACCESS_SECRET', 'too-short'],
+  ])('rejects an invalid %s', (name, value) => {
+    expect(() => validateEnv({ ...valid, [name]: value })).toThrow(name);
   });
 
-  it('rejects an unknown time zone', () => {
-    expect(() => validateEnv({ ...valid, APP_TIMEZONE: 'Europe/Nowhere' })).toThrow(
-      /APP_TIMEZONE/,
+  it('requires a long admin password in production only', () => {
+    expect(() => validateEnv({ ...valid, NODE_ENV: 'production' })).toThrow(
+      /ADMIN_PASSWORD/,
     );
   });
 

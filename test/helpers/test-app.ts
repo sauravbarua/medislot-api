@@ -18,6 +18,13 @@ export async function startTestApp() {
     BOOKING_HORIZON_DAYS: '60',
     MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: '3',
     CANCELLATION_CUTOFF_HOURS: '2',
+    JWT_ACCESS_SECRET: 'test-only-secret-test-only-secret',
+    ACCESS_TOKEN_TTL_MINUTES: '15',
+    REFRESH_TOKEN_TTL_DAYS: '7',
+    BCRYPT_COST: '4',
+    ADMIN_EMAIL: 'admin@example.test',
+    ADMIN_PASSWORD: 'test-only-password',
+    DEMO_PASSWORD: '',
   });
   // Imported late: the config is validated when the module file is loaded.
   const { AppModule } = await import('../../src/app.module.js');

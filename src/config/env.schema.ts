@@ -1,24 +1,49 @@
 import { IANAZone } from 'luxon';
 import { z } from 'zod';
 
-export const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']),
-  PORT: z.coerce.number().int().min(1).max(65535),
-  WEB_ORIGIN: z
-    .string()
-    .refine(
-      (value) => URL.canParse(value) && new URL(value).origin === value,
-      'must be an origin such as http://localhost:3000 (no path, no trailing slash)',
-    ),
-  SWAGGER_ENABLED: z.enum(['true', 'false']).transform((value) => value === 'true'),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  APP_TIMEZONE: z
-    .string()
-    .refine((value) => IANAZone.isValidZone(value), 'must be an IANA time zone'),
-  BOOKING_HORIZON_DAYS: z.coerce.number().int().min(1).max(365),
-  MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: z.coerce.number().int().min(1).max(50),
-  CANCELLATION_CUTOFF_HOURS: z.coerce.number().int().min(1).max(168),
-});
+const password = z
+  .string()
+  .min(8)
+  .refine((value) => Buffer.byteLength(value) <= 72, 'must be at most 72 bytes');
+
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']),
+    PORT: z.coerce.number().int().min(1).max(65535),
+    WEB_ORIGIN: z
+      .string()
+      .refine(
+        (value) => URL.canParse(value) && new URL(value).origin === value,
+        'must be an origin such as http://localhost:3000 (no path, no trailing slash)',
+      ),
+    SWAGGER_ENABLED: z.enum(['true', 'false']).transform((value) => value === 'true'),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    APP_TIMEZONE: z
+      .string()
+      .refine((value) => IANAZone.isValidZone(value), 'must be an IANA time zone'),
+    BOOKING_HORIZON_DAYS: z.coerce.number().int().min(1).max(365),
+    MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: z.coerce.number().int().min(1).max(50),
+    CANCELLATION_CUTOFF_HOURS: z.coerce.number().int().min(1).max(168),
+    JWT_ACCESS_SECRET: z.string().min(32),
+    ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(60),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90),
+    BCRYPT_COST: z.coerce.number().int().min(4).max(15),
+    ADMIN_EMAIL: z.email(),
+    ADMIN_PASSWORD: password,
+    DEMO_PASSWORD: z
+      .union([z.literal(''), password])
+      .optional()
+      .transform((value) => value || undefined),
+  })
+  .superRefine((env, context) => {
+    if (env.NODE_ENV === 'production' && env.ADMIN_PASSWORD.length < 12) {
+      context.addIssue({
+        code: 'custom',
+        path: ['ADMIN_PASSWORD'],
+        message: 'must be at least 12 characters in production',
+      });
+    }
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

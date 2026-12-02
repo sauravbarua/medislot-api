@@ -8,12 +8,17 @@ import type { ZodError } from 'zod';
 import { AppError } from './common/errors/app-error.js';
 import { ERROR_CODES } from './common/errors/error-codes.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
+import { OriginGuard } from './common/guards/origin.guard.js';
+import { RolesGuard } from './common/guards/roles.guard.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { AppConfig } from './config/app.config.js';
 import { LoggingModule } from './config/logging.module.js';
 import { AppointmentsModule } from './modules/appointments/appointments.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { DoctorsModule } from './modules/doctors/doctors.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 
 const ZodPipe = createZodValidationPipe({
   createValidationException: (error) =>
@@ -37,12 +42,18 @@ const ZodPipe = createZodValidationPipe({
       inject: [AppConfig],
       useFactory: (config: AppConfig) => ({ drizzle, connection: config.databaseUrl }),
     }),
+    AuthModule,
+    UsersModule,
     HealthModule,
     DoctorsModule,
     AppointmentsModule,
   ],
   providers: [
+    // Guards run in this order.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: OriginGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_PIPE, useClass: ZodPipe },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],

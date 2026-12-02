@@ -1,13 +1,14 @@
 saveExact: true
 engineStrict: true
-
 allowBuilds:
-  '@swc/core': true # installs/checks the native SWC binary used by Vitest
-  esbuild: true # installs the platform binary used by drizzle-kit
-  cpu-features: false # optional native speed-up pulled in by Testcontainers
-  ssh2: false # optional native crypto pulled in by Testcontainers
-  protobufjs: false # postinstall not needed
-
+  '@swc/core': true
+  bcrypt: true
+  esbuild: true
+  cpu-features: false
+  ssh2: false
+  protobufjs: false
 permissions:
+  '@scarf/scarf':
+    build: true
   drizzle-kit:
-    skills: false # agent instruction files, not needed by the project
+    skills: false
