@@ -4,6 +4,7 @@ import { and, between, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AppError } from '../../common/errors/app-error.js';
 import { ERROR_CODES } from '../../common/errors/error-codes.js';
+import type { Executor } from '../../database/executor.js';
 import {
   availabilityExceptions,
   availabilityRules,
@@ -18,15 +19,21 @@ type Transaction = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
 export class AvailabilityService {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
-  listRules(doctorProfileId: string) {
-    return this.db
+  // Callers inside a transaction must pass it, or they would take a second connection.
+  listRules(doctorProfileId: string, executor: Executor = this.db) {
+    return executor
       .select()
       .from(availabilityRules)
       .where(eq(availabilityRules.doctorProfileId, doctorProfileId));
   }
 
-  listExceptions(doctorProfileId: string, from: string, to: string) {
-    return this.db
+  listExceptions(
+    doctorProfileId: string,
+    from: string,
+    to: string,
+    executor: Executor = this.db,
+  ) {
+    return executor
       .select()
       .from(availabilityExceptions)
       .where(
@@ -40,10 +47,7 @@ export class AvailabilityService {
   addRule(doctorProfileId: string, rule: WeeklyRule) {
     return this.db.transaction(async (tx) => {
       await this.lockDoctor(tx, doctorProfileId);
-      const existing = await tx
-        .select()
-        .from(availabilityRules)
-        .where(eq(availabilityRules.doctorProfileId, doctorProfileId));
+      const existing = await this.listRules(doctorProfileId, tx);
       assertValidRule(rule, existing);
 
       const [created] = await tx

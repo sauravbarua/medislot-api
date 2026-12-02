@@ -16,6 +16,8 @@ export const envSchema = z.object({
     .string()
     .refine((value) => IANAZone.isValidZone(value), 'must be an IANA time zone'),
   BOOKING_HORIZON_DAYS: z.coerce.number().int().min(1).max(365),
+  MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: z.coerce.number().int().min(1).max(50),
+  CANCELLATION_CUTOFF_HOURS: z.coerce.number().int().min(1).max(168),
 });
 
 export type Env = z.infer<typeof envSchema>;

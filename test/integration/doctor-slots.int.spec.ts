@@ -3,7 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AvailabilityService } from '../../src/modules/availability/availability.service.js';
 import { SlotsService } from '../../src/modules/doctors/slots.service.js';
-import { insertAppointment, insertDoctor } from '../fixtures/doctor.fixtures.js';
+import { insertAppointment, insertDoctor } from '../factories/data.factory.js';
 import { startTestApp } from '../helpers/test-app.js';
 
 const monday = '2027-01-04';

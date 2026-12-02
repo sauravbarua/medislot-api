@@ -11,6 +11,8 @@ const valid = {
   DATABASE_URL: 'postgresql://user:pass@localhost:5432/medislot',
   APP_TIMEZONE: 'Europe/Paris',
   BOOKING_HORIZON_DAYS: '60',
+  MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: '3',
+  CANCELLATION_CUTOFF_HOURS: '2',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
@@ -21,6 +23,7 @@ describe('env schema', () => {
       PORT: 4000,
       SWAGGER_ENABLED: false,
       BOOKING_HORIZON_DAYS: 60,
+      MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: 3,
     });
   });
 

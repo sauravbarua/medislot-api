@@ -11,6 +11,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { AppConfig } from './config/app.config.js';
 import { LoggingModule } from './config/logging.module.js';
+import { AppointmentsModule } from './modules/appointments/appointments.module.js';
 import { DoctorsModule } from './modules/doctors/doctors.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
@@ -38,6 +39,7 @@ const ZodPipe = createZodValidationPipe({
     }),
     HealthModule,
     DoctorsModule,
+    AppointmentsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

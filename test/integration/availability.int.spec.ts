@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { doctorProfiles } from '../../src/database/schema/index.js';
 import { AvailabilityService } from '../../src/modules/availability/availability.service.js';
-import { insertDoctor } from '../fixtures/doctor.fixtures.js';
+import { insertDoctor } from '../factories/data.factory.js';
 import { startTestApp } from '../helpers/test-app.js';
 
 const morning = { weekday: 1, startTime: '09:00', endTime: '12:00' };

@@ -33,4 +33,12 @@ export class AppConfig {
   get bookingHorizonDays(): number {
     return this.config.get('BOOKING_HORIZON_DAYS', { infer: true });
   }
+
+  get maxActiveAppointments(): number {
+    return this.config.get('MAX_ACTIVE_APPOINTMENTS_PER_PATIENT', { infer: true });
+  }
+
+  get cancellationCutoffHours(): number {
+    return this.config.get('CANCELLATION_CUTOFF_HOURS', { infer: true });
+  }
 }

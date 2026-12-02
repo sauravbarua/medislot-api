@@ -19,6 +19,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:concurrency": "vitest run booking-concurrency",
+    "test:concurrency:repeat": "cross-env CONCURRENCY_RUNS=50 vitest run booking-concurrency",
     "db:generate": "pnpm build && drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "pnpm build && node --env-file-if-exists=.env dist/database/seeds/seed.js",
