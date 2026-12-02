@@ -15,5 +15,9 @@ export default defineConfig({
   ],
   test: {
     include: ['src/**/*.spec.ts', 'test/**/*.spec.ts'],
+    // One database container at a time (Windows).
+    fileParallelism: false,
+    testTimeout: 30_000,
+    hookTimeout: 180_000,
   },
 });

@@ -25,4 +25,12 @@ export class AppConfig {
   get databaseUrl(): string {
     return this.config.get('DATABASE_URL', { infer: true });
   }
+
+  get timeZone(): string {
+    return this.config.get('APP_TIMEZONE', { infer: true });
+  }
+
+  get bookingHorizonDays(): number {
+    return this.config.get('BOOKING_HORIZON_DAYS', { infer: true });
+  }
 }

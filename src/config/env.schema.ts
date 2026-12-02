@@ -1,3 +1,4 @@
+import { IANAZone } from 'luxon';
 import { z } from 'zod';
 
 export const envSchema = z.object({
@@ -11,6 +12,10 @@ export const envSchema = z.object({
     ),
   SWAGGER_ENABLED: z.enum(['true', 'false']).transform((value) => value === 'true'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  APP_TIMEZONE: z
+    .string()
+    .refine((value) => IANAZone.isValidZone(value), 'must be an IANA time zone'),
+  BOOKING_HORIZON_DAYS: z.coerce.number().int().min(1).max(365),
 });
 
 export type Env = z.infer<typeof envSchema>;

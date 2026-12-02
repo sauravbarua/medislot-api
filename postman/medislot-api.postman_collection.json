@@ -14,7 +14,8 @@
     { "key": "appointmentId", "value": "" },
     { "key": "specialtyId", "value": "" },
     { "key": "clinicId", "value": "" },
-    { "key": "slotStartsAt", "value": "" }
+    { "key": "slotStartsAt", "value": "" },
+    { "key": "slotsDate", "value": "" }
   ],
   "event": [
     {
@@ -44,6 +45,38 @@
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().database).to.eql('up');",
                   "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Doctor slots",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors/{{doctorId}}/slots?from={{slotsDate}}&to={{slotsDate}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const day = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set('slotsDate', day);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns slots', () => pm.response.to.have.status(200));",
+                  "const slots = pm.response.json();",
+                  "if (Array.isArray(slots) && slots.length) {",
+                  "  pm.collectionVariables.set('slotStartsAt', slots[0]);",
+                  "}"
                 ]
               }
             }

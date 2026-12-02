@@ -1,0 +1,114 @@
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, between, eq } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { AppError } from '../../common/errors/app-error.js';
+import { ERROR_CODES } from '../../common/errors/error-codes.js';
+import {
+  availabilityExceptions,
+  availabilityRules,
+  doctorProfiles,
+} from '../../database/schema/index.js';
+import { assertValidRule, assertValidTimeOff } from './rule-validation.js';
+import type { TimeOff, WeeklyRule } from './slot-grid.js';
+
+type Transaction = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
+
+@Injectable()
+export class AvailabilityService {
+  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+
+  listRules(doctorProfileId: string) {
+    return this.db
+      .select()
+      .from(availabilityRules)
+      .where(eq(availabilityRules.doctorProfileId, doctorProfileId));
+  }
+
+  listExceptions(doctorProfileId: string, from: string, to: string) {
+    return this.db
+      .select()
+      .from(availabilityExceptions)
+      .where(
+        and(
+          eq(availabilityExceptions.doctorProfileId, doctorProfileId),
+          between(availabilityExceptions.date, from, to),
+        ),
+      );
+  }
+
+  addRule(doctorProfileId: string, rule: WeeklyRule) {
+    return this.db.transaction(async (tx) => {
+      await this.lockDoctor(tx, doctorProfileId);
+      const existing = await tx
+        .select()
+        .from(availabilityRules)
+        .where(eq(availabilityRules.doctorProfileId, doctorProfileId));
+      assertValidRule(rule, existing);
+
+      const [created] = await tx
+        .insert(availabilityRules)
+        .values({ ...rule, doctorProfileId })
+        .returning();
+      return created;
+    });
+  }
+
+  removeRule(doctorProfileId: string, ruleId: string) {
+    return this.db.transaction(async (tx) => {
+      await this.lockDoctor(tx, doctorProfileId);
+      const removed = await tx
+        .delete(availabilityRules)
+        .where(
+          and(
+            eq(availabilityRules.id, ruleId),
+            eq(availabilityRules.doctorProfileId, doctorProfileId),
+          ),
+        )
+        .returning({ id: availabilityRules.id });
+      if (removed.length === 0) throw this.notFound('Rule not found');
+    });
+  }
+
+  addException(doctorProfileId: string, timeOff: TimeOff & { reason: string }) {
+    assertValidTimeOff(timeOff);
+    return this.db.transaction(async (tx) => {
+      await this.lockDoctor(tx, doctorProfileId);
+      const [created] = await tx
+        .insert(availabilityExceptions)
+        .values({ ...timeOff, doctorProfileId })
+        .returning();
+      return created;
+    });
+  }
+
+  removeException(doctorProfileId: string, exceptionId: string) {
+    return this.db.transaction(async (tx) => {
+      await this.lockDoctor(tx, doctorProfileId);
+      const removed = await tx
+        .delete(availabilityExceptions)
+        .where(
+          and(
+            eq(availabilityExceptions.id, exceptionId),
+            eq(availabilityExceptions.doctorProfileId, doctorProfileId),
+          ),
+        )
+        .returning({ id: availabilityExceptions.id });
+      if (removed.length === 0) throw this.notFound('Exception not found');
+    });
+  }
+
+  // Booking takes FOR SHARE on this row, so no edit can slip between its check and insert.
+  private async lockDoctor(tx: Transaction, doctorProfileId: string): Promise<void> {
+    const rows = await tx
+      .select({ id: doctorProfiles.id })
+      .from(doctorProfiles)
+      .where(eq(doctorProfiles.id, doctorProfileId))
+      .for('update');
+    if (rows.length === 0) throw this.notFound('Doctor not found');
+  }
+
+  private notFound(message: string): AppError {
+    return new AppError(404, ERROR_CODES.NOT_FOUND, message);
+  }
+}

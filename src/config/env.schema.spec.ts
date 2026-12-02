@@ -9,24 +9,41 @@ const valid = {
   WEB_ORIGIN: 'http://localhost:3000',
   SWAGGER_ENABLED: 'false',
   DATABASE_URL: 'postgresql://user:pass@localhost:5432/medislot',
+  APP_TIMEZONE: 'Europe/Paris',
+  BOOKING_HORIZON_DAYS: '60',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
 
 describe('env schema', () => {
   it('parses and converts a valid environment', () => {
-    expect(validateEnv(valid)).toMatchObject({ PORT: 4000, SWAGGER_ENABLED: false });
+    expect(validateEnv(valid)).toMatchObject({
+      PORT: 4000,
+      SWAGGER_ENABLED: false,
+      BOOKING_HORIZON_DAYS: 60,
+    });
   });
 
   it('lists every missing variable', () => {
-    expect(() => validateEnv({})).toThrow(
-      /NODE_ENV[\s\S]*PORT[\s\S]*WEB_ORIGIN[\s\S]*SWAGGER_ENABLED[\s\S]*DATABASE_URL/,
-    );
+    let message = '';
+    try {
+      validateEnv({});
+    } catch (error) {
+      message = (error as Error).message;
+    }
+
+    for (const name of Object.keys(valid)) expect(message).toContain(name);
   });
 
   it('rejects invalid values', () => {
     expect(() => validateEnv({ ...valid, WEB_ORIGIN: 'http://localhost:3000/' })).toThrow(
       /WEB_ORIGIN/,
+    );
+  });
+
+  it('rejects an unknown time zone', () => {
+    expect(() => validateEnv({ ...valid, APP_TIMEZONE: 'Europe/Nowhere' })).toThrow(
+      /APP_TIMEZONE/,
     );
   });
 
