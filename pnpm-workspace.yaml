@@ -1,0 +1,10 @@
+saveExact: true
+engineStrict: true
+
+allowBuilds:
+  '@scarf/scarf': true
+  '@swc/core': true # installs/checks the native SWC binary used by Vitest
+  esbuild: true # installs the platform binary used by drizzle-kit
+permissions:
+  drizzle-kit:
+    skills: false # agent instruction files, not needed by the project
