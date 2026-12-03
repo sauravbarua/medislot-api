@@ -19,6 +19,15 @@ type Transaction = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
 export class AvailabilityService {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
+  async findProfileId(userId: string): Promise<string> {
+    const [profile] = await this.db
+      .select({ id: doctorProfiles.id })
+      .from(doctorProfiles)
+      .where(eq(doctorProfiles.userId, userId));
+    if (!profile) throw this.notFound('Doctor not found');
+    return profile.id;
+  }
+
   // Callers inside a transaction must pass it, or they would take a second connection.
   listRules(doctorProfileId: string, executor: Executor = this.db) {
     return executor
@@ -58,6 +67,28 @@ export class AvailabilityService {
     });
   }
 
+  updateRule(doctorProfileId: string, ruleId: string, rule: WeeklyRule) {
+    return this.db.transaction(async (tx) => {
+      await this.lockDoctor(tx, doctorProfileId);
+      const existing = await this.listRules(doctorProfileId, tx);
+      if (!existing.some((item) => item.id === ruleId)) {
+        throw this.notFound('Rule not found');
+      }
+      // A rule must not count as overlapping itself.
+      assertValidRule(
+        rule,
+        existing.filter((item) => item.id !== ruleId),
+      );
+
+      const [updated] = await tx
+        .update(availabilityRules)
+        .set(rule)
+        .where(eq(availabilityRules.id, ruleId))
+        .returning();
+      return updated;
+    });
+  }
+
   removeRule(doctorProfileId: string, ruleId: string) {
     return this.db.transaction(async (tx) => {
       await this.lockDoctor(tx, doctorProfileId);
@@ -83,6 +114,29 @@ export class AvailabilityService {
         .values({ ...timeOff, doctorProfileId })
         .returning();
       return created;
+    });
+  }
+
+  updateException(
+    doctorProfileId: string,
+    exceptionId: string,
+    timeOff: TimeOff & { reason: string },
+  ) {
+    assertValidTimeOff(timeOff);
+    return this.db.transaction(async (tx) => {
+      await this.lockDoctor(tx, doctorProfileId);
+      const [updated] = await tx
+        .update(availabilityExceptions)
+        .set(timeOff)
+        .where(
+          and(
+            eq(availabilityExceptions.id, exceptionId),
+            eq(availabilityExceptions.doctorProfileId, doctorProfileId),
+          ),
+        )
+        .returning();
+      if (!updated) throw this.notFound('Exception not found');
+      return updated;
     });
   }
 

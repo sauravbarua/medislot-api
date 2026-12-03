@@ -20,7 +20,10 @@
     { "key": "specialtyId", "value": "" },
     { "key": "clinicId", "value": "" },
     { "key": "slotStartsAt", "value": "" },
-    { "key": "slotsDate", "value": "" }
+    { "key": "slotsDate", "value": "" },
+    { "key": "ruleId", "value": "" },
+    { "key": "exceptionId", "value": "" },
+    { "key": "exceptionDate", "value": "" }
   ],
   "event": [
     {
@@ -28,7 +31,9 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "pm.request.headers.upsert({ key: 'Origin', value: pm.collectionVariables.get('origin') });"
+          "pm.request.headers.upsert({ key: 'Origin', value: pm.collectionVariables.get('origin') });",
+          "const date = new Date(Date.now() + 14 * 86400000);",
+          "pm.collectionVariables.set('exceptionDate', date.toISOString().slice(0, 10));"
         ]
       }
     }
@@ -201,6 +206,101 @@
         {
           "name": "My profile (doctor)",
           "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+        },
+        {
+          "name": "List rules",
+          "request": { "method": "GET", "url": "{{baseUrl}}/doctor/availability/rules" }
+        },
+        {
+          "name": "Create rule (Saturday)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/doctor/availability/rules",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"weekday\": 6, \"startTime\": \"09:00\", \"endTime\": \"12:00\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('ruleId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update rule",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/doctor/availability/rules/{{ruleId}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"weekday\": 6, \"startTime\": \"09:00\", \"endTime\": \"13:00\" }"
+            }
+          }
+        },
+        {
+          "name": "Delete rule",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/doctor/availability/rules/{{ruleId}}"
+          }
+        },
+        {
+          "name": "List days off",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctor/availability/exceptions?from={{exceptionDate}}&to={{exceptionDate}}"
+          }
+        },
+        {
+          "name": "Create day off",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/doctor/availability/exceptions",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"date\": \"{{exceptionDate}}\", \"reason\": \"Congé\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('exceptionId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update day off",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/doctor/availability/exceptions/{{exceptionId}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"date\": \"{{exceptionDate}}\", \"startTime\": \"09:00\", \"endTime\": \"10:00\", \"reason\": \"Formation\" }"
+            }
+          }
+        },
+        {
+          "name": "Delete day off",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/doctor/availability/exceptions/{{exceptionId}}"
+          }
         }
       ]
     },
