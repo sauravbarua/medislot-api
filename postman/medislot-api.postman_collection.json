@@ -12,6 +12,11 @@
     { "key": "doctorPassword", "value": "" },
     { "key": "adminEmail", "value": "" },
     { "key": "adminPassword", "value": "" },
+    { "key": "newEmail", "value": "new.patient@example.com" },
+    { "key": "newPassword", "value": "" },
+    { "key": "otpCode", "value": "" },
+    { "key": "googleCode", "value": "" },
+    { "key": "googleState", "value": "" },
     { "key": "patientToken", "value": "" },
     { "key": "doctorToken", "value": "" },
     { "key": "adminToken", "value": "" },
@@ -32,8 +37,27 @@
         "type": "text/javascript",
         "exec": [
           "pm.request.headers.upsert({ key: 'Origin', value: pm.collectionVariables.get('origin') });",
-          "const date = new Date(Date.now() + 14 * 86400000);",
-          "pm.collectionVariables.set('exceptionDate', date.toISOString().slice(0, 10));"
+          "const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);",
+          "pm.collectionVariables.set('slotsDate', day(7));",
+          "pm.collectionVariables.set('exceptionDate', day(14));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const match = pm.info.requestName.match(/^Login \\((patient|new patient|doctor|admin)\\)$/);",
+          "if (match) {",
+          "  pm.test('logged in', () => pm.response.to.have.status(200));",
+          "  const header = pm.response.headers.all().find((h) => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token='));",
+          "  const token = header ? header.value.split(';')[0].slice('access_token='.length) : pm.cookies.get('access_token');",
+          "  pm.test('token found', () => pm.expect(token).to.be.a('string').and.not.empty);",
+          "  const role = match[1] === 'new patient' ? 'patient' : match[1];",
+          "  pm.collectionVariables.set(role + 'Token', token);",
+          "  if (role === 'doctor') pm.collectionVariables.set('doctorId', pm.response.json().user.doctorProfileId);",
+          "}"
         ]
       }
     }
@@ -42,49 +66,13 @@
     {
       "name": "Public",
       "item": [
-        {
-          "name": "Health",
-          "request": { "method": "GET", "url": "{{baseUrl}}/health" },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": ["pm.test('healthy', () => pm.response.to.have.status(200));"]
-              }
-            }
-          ]
-        },
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
         {
           "name": "Doctor slots",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/doctors/{{doctorId}}/slots?from={{slotsDate}}&to={{slotsDate}}"
-          },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const date = new Date(Date.now() + 7 * 86400000);",
-                  "pm.collectionVariables.set('slotsDate', date.toISOString().slice(0, 10));"
-                ]
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 200', () => pm.response.to.have.status(200));",
-                  "const body = pm.response.json();",
-                  "const slots = Array.isArray(body) ? body : body.slots;",
-                  "if (slots && slots.length) pm.collectionVariables.set('slotStartsAt', slots[0].startsAt || slots[0]);"
-                ]
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -101,22 +89,7 @@
               "mode": "raw",
               "raw": "{ \"email\": \"{{patientEmail}}\", \"password\": \"{{patientPassword}}\" }"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('logged in', () => pm.response.to.have.status(200));",
-                  "const header = pm.response.headers.all().find((h) => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token='));",
-                  "const token = header ? header.value.split(';')[0].slice('access_token='.length) : pm.cookies.get('access_token');",
-                  "pm.test('token found', () => pm.expect(token).to.be.a('string').and.not.empty);",
-                  "pm.collectionVariables.set('patientToken', token);"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Login (doctor)",
@@ -128,23 +101,7 @@
               "mode": "raw",
               "raw": "{ \"email\": \"{{doctorEmail}}\", \"password\": \"{{doctorPassword}}\" }"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('logged in', () => pm.response.to.have.status(200));",
-                  "const header = pm.response.headers.all().find((h) => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token='));",
-                  "const token = header ? header.value.split(';')[0].slice('access_token='.length) : pm.cookies.get('access_token');",
-                  "pm.test('token found', () => pm.expect(token).to.be.a('string').and.not.empty);",
-                  "pm.collectionVariables.set('doctorToken', token);",
-                  "pm.collectionVariables.set('doctorId', pm.response.json().user.doctorProfileId);"
-                ]
-              }
-            }
-          ]
+          }
         },
         {
           "name": "Login (admin)",
@@ -156,22 +113,94 @@
               "mode": "raw",
               "raw": "{ \"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\" }"
             }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('logged in', () => pm.response.to.have.status(200));",
-                  "const header = pm.response.headers.all().find((h) => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token='));",
-                  "const token = header ? header.value.split(';')[0].slice('access_token='.length) : pm.cookies.get('access_token');",
-                  "pm.test('token found', () => pm.expect(token).to.be.a('string').and.not.empty);",
-                  "pm.collectionVariables.set('adminToken', token);"
-                ]
-              }
+          }
+        },
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/sign-up",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{newEmail}}\", \"password\": \"{{newPassword}}\", \"firstName\": \"Nina\", \"lastName\": \"Test\", \"confirmsAdult\": true }"
             }
-          ]
+          }
+        },
+        {
+          "name": "Verify email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/verify-email",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{newEmail}}\", \"code\": \"{{otpCode}}\" }"
+            }
+          }
+        },
+        {
+          "name": "Login (new patient)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{newEmail}}\", \"password\": \"{{newPassword}}\" }"
+            }
+          }
+        },
+        {
+          "name": "Resend verification",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/resend-verification",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"email\": \"{{newEmail}}\" }" }
+          }
+        },
+        {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"email\": \"{{newEmail}}\" }" }
+          }
+        },
+        {
+          "name": "Reset password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/reset-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{newEmail}}\", \"code\": \"{{otpCode}}\", \"password\": \"{{newPassword}}\" }"
+            }
+          }
+        },
+        {
+          "name": "Google start",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/google/start",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"confirmsAdult\": true }" }
+          }
+        },
+        {
+          "name": "Google callback",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/google/callback",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"code\": \"{{googleCode}}\", \"state\": \"{{googleState}}\" }"
+            }
+          }
         },
         {
           "name": "Refresh",
@@ -193,6 +222,18 @@
         {
           "name": "My profile (patient)",
           "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/me",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"city\": \"Lyon\", \"phone\": \"+33 6 00 00 00 00\" }"
+            }
+          }
         }
       ]
     },

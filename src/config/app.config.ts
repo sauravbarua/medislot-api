@@ -88,4 +88,16 @@ export class AppConfig {
   get mailFrom(): string {
     return this.config.get('MAIL_FROM', { infer: true });
   }
+
+  get otpHmacSecret(): string {
+    return this.config.get('OTP_HMAC_SECRET', { infer: true });
+  }
+
+  get google() {
+    return {
+      clientId: this.config.get('GOOGLE_CLIENT_ID', { infer: true }),
+      clientSecret: this.config.get('GOOGLE_CLIENT_SECRET', { infer: true }),
+      redirectUri: this.config.get('GOOGLE_REDIRECT_URI', { infer: true }),
+    };
+  }
 }

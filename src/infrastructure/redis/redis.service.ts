@@ -5,12 +5,12 @@ import { redisConnectionOptions } from './redis-connection-options.js';
 
 @Injectable()
 export class RedisService implements OnApplicationShutdown {
-  private readonly client: Redis;
+  readonly client: Redis;
 
   constructor(config: AppConfig) {
     this.client = new Redis({
       ...redisConnectionOptions(config.redisUrl),
-      // Fail quickly, so a health check never hangs.
+      // Fail quickly, so a request never hangs.
       maxRetriesPerRequest: 1,
       commandTimeout: 2000,
     });

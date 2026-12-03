@@ -37,11 +37,15 @@ export class AuthService {
     if (!account.emailVerifiedAt) {
       throw new AppError(403, ERROR_CODES.EMAIL_NOT_VERIFIED, 'Email is not verified');
     }
+    return this.startSession(account.id);
+  }
 
+  async startSession(userId: string) {
+    const user = await this.users.getSessionUser(userId);
     return {
-      user: await this.users.getSessionUser(account.id),
-      accessToken: await this.tokens.sign(account),
-      refreshToken: await this.refreshTokens.issue(account.id),
+      user,
+      accessToken: await this.tokens.sign(user),
+      refreshToken: await this.refreshTokens.issue(userId),
     };
   }
 

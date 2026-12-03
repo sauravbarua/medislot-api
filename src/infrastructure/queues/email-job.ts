@@ -1,6 +1,8 @@
 interface Recipient {
   to: string;
   firstName: string;
+  /** Queued but never sent, so unknown addresses follow the same path. */
+  skip?: boolean;
 }
 
 export interface AppointmentDetails {

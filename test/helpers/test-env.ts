@@ -23,6 +23,10 @@ export function setTestEnv(overrides: Record<string, string> = {}): void {
     SMTP_USER: '',
     SMTP_PASS: '',
     MAIL_FROM: 'Medislot <no-reply@medislot.local>',
+    OTP_HMAC_SECRET: 'test-only-otp-test-only-otp-secret',
+    GOOGLE_CLIENT_ID: 'test-client-id',
+    GOOGLE_CLIENT_SECRET: 'test-client-secret',
+    GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
     ...overrides,
   });
 }

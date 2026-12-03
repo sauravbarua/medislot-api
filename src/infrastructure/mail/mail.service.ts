@@ -19,6 +19,7 @@ export class MailService implements OnApplicationShutdown {
   }
 
   async send(job: EmailJob): Promise<void> {
+    if (job.skip) return;
     await this.transport.sendMail({
       from: this.config.mailFrom,
       to: job.to,

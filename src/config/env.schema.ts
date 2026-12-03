@@ -49,6 +49,10 @@ export const envSchema = z
     SMTP_USER: optionalText,
     SMTP_PASS: optionalText,
     MAIL_FROM: z.string().min(3),
+    OTP_HMAC_SECRET: z.string().min(32),
+    GOOGLE_CLIENT_ID: z.string().min(1),
+    GOOGLE_CLIENT_SECRET: z.string().min(1),
+    GOOGLE_REDIRECT_URI: z.url(),
   })
   .superRefine((env, context) => {
     if (env.NODE_ENV === 'production' && env.ADMIN_PASSWORD.length < 12) {

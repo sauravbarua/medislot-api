@@ -11,6 +11,13 @@ import {
   users,
 } from '../../database/schema/index.js';
 
+interface ProfileChanges {
+  firstName?: string;
+  lastName?: string;
+  phone?: string | null;
+  city?: string | null;
+}
+
 @Injectable()
 export class UsersService {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
@@ -82,6 +89,11 @@ export class UsersService {
       .innerJoin(clinics, eq(clinics.id, doctorProfiles.clinicId))
       .where(eq(doctorProfiles.userId, userId));
     return { ...user, doctorProfile: doctor ?? null };
+  }
+
+  async updateProfile(userId: string, changes: ProfileChanges) {
+    await this.db.update(users).set(changes).where(eq(users.id, userId));
+    return this.getProfile(userId);
   }
 
   private notFound(): AppError {

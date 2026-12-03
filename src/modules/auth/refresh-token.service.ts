@@ -90,6 +90,13 @@ export class RefreshTokenService {
     });
   }
 
+  async revokeAllForUser(userId: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await this.lockUser(tx, userId);
+      await this.revoke(tx, eq(refreshTokens.userId, userId));
+    });
+  }
+
   // A token that could not be claimed is expired, or was already revoked.
   private async handleSpent(
     tx: Transaction,

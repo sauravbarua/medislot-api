@@ -24,6 +24,10 @@ const valid = {
   SMTP_PORT: '1025',
   SMTP_SECURE: 'false',
   MAIL_FROM: 'Medislot <no-reply@medislot.local>',
+  OTP_HMAC_SECRET: 'y'.repeat(32),
+  GOOGLE_CLIENT_ID: 'client-id',
+  GOOGLE_CLIENT_SECRET: 'client-secret',
+  GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
@@ -55,6 +59,7 @@ describe('env schema', () => {
     ['APP_TIMEZONE', 'Europe/Nowhere'],
     ['JWT_ACCESS_SECRET', 'too-short'],
     ['REDIS_URL', 'http://localhost:6379'],
+    ['OTP_HMAC_SECRET', 'too-short'],
   ])('rejects an invalid %s', (name, value) => {
     expect(() => validateEnv({ ...valid, [name]: value })).toThrow(name);
   });
