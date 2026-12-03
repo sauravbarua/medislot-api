@@ -62,7 +62,10 @@
           "}",
           "const stores = { 'Create specialty': 'specialtyId', 'Create clinic': 'clinicId', 'Create doctor': 'newDoctorId' };",
           "const target = stores[pm.info.requestName];",
-          "if (target && pm.response.code === 201) pm.collectionVariables.set(target, pm.response.json().id);"
+          "if (target && pm.response.code === 201) pm.collectionVariables.set(target, pm.response.json().id);",
+          "const reads = { 'Specialties': 'specialtyId', 'Clinics': 'clinicId' };",
+          "const read = reads[pm.info.requestName];",
+          "if (read && pm.response.code === 200 && !pm.collectionVariables.get(read) && pm.response.json().length) pm.collectionVariables.set(read, pm.response.json()[0].id);"
         ]
       }
     }
@@ -72,6 +75,33 @@
       "name": "Public",
       "item": [
         { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        {
+          "name": "Specialties",
+          "request": { "method": "GET", "url": "{{baseUrl}}/specialties" }
+        },
+        {
+          "name": "Search specialties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/specialties/search?q=dermato"
+          }
+        },
+        {
+          "name": "Clinics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/clinics" }
+        },
+        { "name": "Cities", "request": { "method": "GET", "url": "{{baseUrl}}/cities" } },
+        {
+          "name": "Search doctors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors?specialty=dermatologie&city=Paris&page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Doctor profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/doctors/{{doctorId}}" }
+        },
         {
           "name": "Doctor slots",
           "request": {
@@ -325,6 +355,17 @@
           }
         },
         {
+          "name": "My appointments (doctor)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctor/appointments?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/doctor/dashboard" }
+        },
+        {
           "name": "List rules",
           "request": { "method": "GET", "url": "{{baseUrl}}/doctor/availability/rules" }
         },
@@ -431,6 +472,10 @@
         {
           "name": "My profile (admin)",
           "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+        },
+        {
+          "name": "Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/stats" }
         },
         {
           "name": "Create specialty",
