@@ -19,17 +19,23 @@ const valid = {
   BCRYPT_COST: '4',
   ADMIN_EMAIL: 'admin@example.test',
   ADMIN_PASSWORD: 'short-pass',
+  REDIS_URL: 'redis://localhost:6379',
+  SMTP_HOST: 'localhost',
+  SMTP_PORT: '1025',
+  SMTP_SECURE: 'false',
+  MAIL_FROM: 'Medislot <no-reply@medislot.local>',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
 
 describe('env schema', () => {
   it('parses and converts a valid environment', () => {
-    expect(validateEnv({ ...valid, DEMO_PASSWORD: '' })).toMatchObject({
+    expect(validateEnv({ ...valid, DEMO_PASSWORD: '', SMTP_USER: '' })).toMatchObject({
       PORT: 4000,
       SWAGGER_ENABLED: false,
-      BCRYPT_COST: 4,
+      SMTP_PORT: 1025,
       DEMO_PASSWORD: undefined,
+      SMTP_USER: undefined,
     });
   });
 
@@ -48,6 +54,7 @@ describe('env schema', () => {
     ['WEB_ORIGIN', 'http://localhost:3000/'],
     ['APP_TIMEZONE', 'Europe/Nowhere'],
     ['JWT_ACCESS_SECRET', 'too-short'],
+    ['REDIS_URL', 'http://localhost:6379'],
   ])('rejects an invalid %s', (name, value) => {
     expect(() => validateEnv({ ...valid, [name]: value })).toThrow(name);
   });
@@ -56,6 +63,10 @@ describe('env schema', () => {
     expect(() => validateEnv({ ...valid, NODE_ENV: 'production' })).toThrow(
       /ADMIN_PASSWORD/,
     );
+  });
+
+  it('requires SMTP user and password together', () => {
+    expect(() => validateEnv({ ...valid, SMTP_USER: 'someone' })).toThrow(/SMTP_PASS/);
   });
 
   it('matches .env.example, except compose-only variables', () => {

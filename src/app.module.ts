@@ -14,6 +14,7 @@ import { RolesGuard } from './common/guards/roles.guard.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { AppConfig } from './config/app.config.js';
 import { LoggingModule } from './config/logging.module.js';
+import { QueuesModule } from './infrastructure/queues/queues.module.js';
 import { AppointmentsModule } from './modules/appointments/appointments.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { DoctorsModule } from './modules/doctors/doctors.module.js';
@@ -42,6 +43,7 @@ const ZodPipe = createZodValidationPipe({
       inject: [AppConfig],
       useFactory: (config: AppConfig) => ({ drizzle, connection: config.databaseUrl }),
     }),
+    QueuesModule,
     AuthModule,
     UsersModule,
     HealthModule,

@@ -7,7 +7,6 @@ const app = await NestFactory.createApplicationContext(WorkerModule, {
 });
 const logger = app.get(Logger);
 app.useLogger(logger);
-
-// Queues arrive in Phase 7; until then the entrypoint boots and exits.
-logger.log('Medislot worker started (no queues yet)');
-await app.close();
+// On Ctrl+C or SIGTERM, running jobs finish before the process stops.
+app.enableShutdownHooks();
+logger.log('Medislot worker started');

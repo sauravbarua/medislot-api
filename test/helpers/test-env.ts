@@ -1,0 +1,28 @@
+export function setTestEnv(overrides: Record<string, string> = {}): void {
+  Object.assign(process.env, {
+    NODE_ENV: 'test',
+    PORT: '4000',
+    WEB_ORIGIN: 'http://localhost:3000',
+    SWAGGER_ENABLED: 'false',
+    DATABASE_URL: 'postgresql://unused:unused@127.0.0.1:1/unused',
+    APP_TIMEZONE: 'Europe/Paris',
+    BOOKING_HORIZON_DAYS: '60',
+    MAX_ACTIVE_APPOINTMENTS_PER_PATIENT: '3',
+    CANCELLATION_CUTOFF_HOURS: '2',
+    JWT_ACCESS_SECRET: 'test-only-secret-test-only-secret',
+    ACCESS_TOKEN_TTL_MINUTES: '15',
+    REFRESH_TOKEN_TTL_DAYS: '7',
+    BCRYPT_COST: '4',
+    ADMIN_EMAIL: 'admin@example.test',
+    ADMIN_PASSWORD: 'test-only-password',
+    DEMO_PASSWORD: '',
+    REDIS_URL: 'redis://127.0.0.1:1',
+    SMTP_HOST: '127.0.0.1',
+    SMTP_PORT: '1',
+    SMTP_SECURE: 'false',
+    SMTP_USER: '',
+    SMTP_PASS: '',
+    MAIL_FROM: 'Medislot <no-reply@medislot.local>',
+    ...overrides,
+  });
+}

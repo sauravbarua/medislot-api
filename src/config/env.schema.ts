@@ -6,17 +6,25 @@ const password = z
   .min(8)
   .refine((value) => Buffer.byteLength(value) <= 72, 'must be at most 72 bytes');
 
+const optionalText = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
+
+const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
+const port = z.coerce.number().int().min(1).max(65535);
+
 export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']),
-    PORT: z.coerce.number().int().min(1).max(65535),
+    PORT: port,
     WEB_ORIGIN: z
       .string()
       .refine(
         (value) => URL.canParse(value) && new URL(value).origin === value,
         'must be an origin such as http://localhost:3000 (no path, no trailing slash)',
       ),
-    SWAGGER_ENABLED: z.enum(['true', 'false']).transform((value) => value === 'true'),
+    SWAGGER_ENABLED: flag,
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     APP_TIMEZONE: z
       .string()
@@ -34,6 +42,13 @@ export const envSchema = z
       .union([z.literal(''), password])
       .optional()
       .transform((value) => value || undefined),
+    REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+    SMTP_HOST: z.string().min(1),
+    SMTP_PORT: port,
+    SMTP_SECURE: flag,
+    SMTP_USER: optionalText,
+    SMTP_PASS: optionalText,
+    MAIL_FROM: z.string().min(3),
   })
   .superRefine((env, context) => {
     if (env.NODE_ENV === 'production' && env.ADMIN_PASSWORD.length < 12) {
@@ -41,6 +56,13 @@ export const envSchema = z
         code: 'custom',
         path: ['ADMIN_PASSWORD'],
         message: 'must be at least 12 characters in production',
+      });
+    }
+    if (Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASS)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['SMTP_PASS'],
+        message: 'SMTP_USER and SMTP_PASS must be set together',
       });
     }
   });

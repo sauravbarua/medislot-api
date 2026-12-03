@@ -69,4 +69,23 @@ export class AppConfig {
   get demoPassword(): string | undefined {
     return this.config.get('DEMO_PASSWORD', { infer: true });
   }
+
+  get redisUrl(): string {
+    return this.config.get('REDIS_URL', { infer: true });
+  }
+
+  get smtp() {
+    return {
+      host: this.config.get('SMTP_HOST', { infer: true }),
+      port: this.config.get('SMTP_PORT', { infer: true }),
+      secure: this.config.get('SMTP_SECURE', { infer: true }),
+      // An empty string means no authentication (MailHog).
+      user: this.config.get('SMTP_USER', { infer: true }) || undefined,
+      pass: this.config.get('SMTP_PASS', { infer: true }) || undefined,
+    };
+  }
+
+  get mailFrom(): string {
+    return this.config.get('MAIL_FROM', { infer: true });
+  }
 }

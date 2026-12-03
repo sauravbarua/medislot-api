@@ -12,3 +12,8 @@ permissions:
     build: true
   drizzle-kit:
     skills: false
+  msgpackr-extract:
+    build: true
+minimumReleaseAgeExclude:
+  - ioredis@6.1.1
+  - nodemailer@10.6.3
