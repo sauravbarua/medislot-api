@@ -35,6 +35,12 @@ export function setTestEnv(overrides: Record<string, string> = {}): void {
     GEMINI_EMBEDDING_MODEL: 'gemini-embedding-2',
     EMBEDDING_DIMENSIONS: '768',
     SEMANTIC_SEARCH_ENABLED: 'false',
+    GEMINI_EXTRACTION_MODEL: 'gemini-3.5-flash-lite',
+    ASSISTANT_ENABLED: 'false',
+    ASSISTANT_MAX_INPUT_CHARS: '200',
+    ASSISTANT_RATE_PER_MINUTE: '10',
+    ASSISTANT_RATE_PER_DAY: '50',
+    ASSISTANT_GLOBAL_DAILY_CAP: '500',
     ...overrides,
   });
 }

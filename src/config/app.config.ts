@@ -117,11 +117,22 @@ export class AppConfig {
     return {
       apiKey: this.config.get('GEMINI_API_KEY', { infer: true }) || undefined,
       embeddingModel: this.config.get('GEMINI_EMBEDDING_MODEL', { infer: true }),
+      extractionModel: this.config.get('GEMINI_EXTRACTION_MODEL', { infer: true }),
       dimensions: this.config.get('EMBEDDING_DIMENSIONS', { infer: true }),
     };
   }
 
   get semanticSearchEnabled(): boolean {
     return this.config.get('SEMANTIC_SEARCH_ENABLED', { infer: true });
+  }
+
+  get assistant() {
+    return {
+      enabled: this.config.get('ASSISTANT_ENABLED', { infer: true }),
+      maxInputChars: this.config.get('ASSISTANT_MAX_INPUT_CHARS', { infer: true }),
+      perMinute: this.config.get('ASSISTANT_RATE_PER_MINUTE', { infer: true }),
+      perDay: this.config.get('ASSISTANT_RATE_PER_DAY', { infer: true }),
+      globalDailyCap: this.config.get('ASSISTANT_GLOBAL_DAILY_CAP', { infer: true }),
+    };
   }
 }

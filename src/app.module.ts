@@ -17,6 +17,7 @@ import { LoggingModule } from './config/logging.module.js';
 import { QueuesModule } from './infrastructure/queues/queues.module.js';
 import { AppointmentsModule } from './modules/appointments/appointments.module.js';
 import { DoctorAppointmentsModule } from './modules/appointments/doctor-appointments.module.js';
+import { AssistantModule } from './modules/assistant/assistant.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ClinicsModule } from './modules/clinics/clinics.module.js';
 import { DashboardsModule } from './modules/dashboards/dashboards.module.js';
@@ -61,6 +62,7 @@ const ZodPipe = createZodValidationPipe({
     AppointmentsModule,
     DoctorAppointmentsModule,
     DashboardsModule,
+    AssistantModule,
   ],
   providers: [
     // Guards run in this order.

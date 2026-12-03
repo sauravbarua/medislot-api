@@ -8,6 +8,6 @@ import { MatchingService } from './matching.service.js';
   imports: [EmbeddingsModule],
   controllers: [CatalogController],
   providers: [CatalogService, MatchingService],
-  exports: [MatchingService],
+  exports: [CatalogService, MatchingService],
 })
 export class SearchModule {}

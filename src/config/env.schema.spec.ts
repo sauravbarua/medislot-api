@@ -35,6 +35,12 @@ const valid = {
   GEMINI_EMBEDDING_MODEL: 'gemini-embedding-2',
   EMBEDDING_DIMENSIONS: '768',
   SEMANTIC_SEARCH_ENABLED: 'false',
+  GEMINI_EXTRACTION_MODEL: 'gemini-3.5-flash-lite',
+  ASSISTANT_ENABLED: 'false',
+  ASSISTANT_MAX_INPUT_CHARS: '200',
+  ASSISTANT_RATE_PER_MINUTE: '10',
+  ASSISTANT_RATE_PER_DAY: '50',
+  ASSISTANT_GLOBAL_DAILY_CAP: '500',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
@@ -47,6 +53,7 @@ describe('env schema', () => {
       SMTP_PORT: 1025,
       REMINDER_HOURS_BEFORE: 24,
       EMBEDDING_DIMENSIONS: 768,
+      ASSISTANT_MAX_INPUT_CHARS: 200,
       DEMO_PASSWORD: undefined,
       SMTP_USER: undefined,
     });
@@ -72,6 +79,7 @@ describe('env schema', () => {
     ['REMINDER_HOURS_BEFORE', '0'],
     ['CLOUDINARY_API_KEY', ''],
     ['EMBEDDING_DIMENSIONS', '1536'],
+    ['ASSISTANT_RATE_PER_MINUTE', '0'],
   ])('rejects an invalid %s', (name, value) => {
     expect(() => validateEnv({ ...valid, [name]: value })).toThrow(name);
   });

@@ -14,6 +14,7 @@ const optionalText = z
 
 const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
 const port = z.coerce.number().int().min(1).max(65535);
+const limit = z.coerce.number().int().min(1).max(100_000);
 
 export const envSchema = z
   .object({
@@ -67,6 +68,12 @@ export const envSchema = z
         `must be ${EMBEDDING_COLUMN_DIMENSIONS}, the size of the database column`,
       ),
     SEMANTIC_SEARCH_ENABLED: flag,
+    GEMINI_EXTRACTION_MODEL: z.string().min(1),
+    ASSISTANT_ENABLED: flag,
+    ASSISTANT_MAX_INPUT_CHARS: z.coerce.number().int().min(20).max(2000),
+    ASSISTANT_RATE_PER_MINUTE: limit,
+    ASSISTANT_RATE_PER_DAY: limit,
+    ASSISTANT_GLOBAL_DAILY_CAP: limit,
   })
   .superRefine((env, context) => {
     if (env.NODE_ENV === 'production' && env.ADMIN_PASSWORD.length < 12) {

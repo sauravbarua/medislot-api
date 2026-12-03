@@ -10,5 +10,6 @@ import { SlotsService } from './slots.service.js';
   imports: [AvailabilityModule, SearchModule],
   controllers: [DoctorSlotsController, PublicDoctorsController],
   providers: [SlotsService, PublicDoctorsService],
+  exports: [PublicDoctorsService],
 })
 export class DoctorsModule {}

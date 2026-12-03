@@ -13,6 +13,7 @@ type SpecialtyMatch = {
   name: string;
   slug: string;
   exact: boolean;
+  score: number;
 };
 
 /** Accent- and case-insensitive matching of free text to known values. */
@@ -28,12 +29,29 @@ export class MatchingService {
 
   /** Exact matches first, then meaning (when enabled), then trigram. */
   async specialties(text: string) {
-    const rows = await this.trigram(text);
+    const rows = await this.specialtiesByTrigram(text);
     const exact = rows.filter((row) => row.exact);
     if (exact.length > 0) return exact.map((row) => this.view(row));
 
     const similar = await this.byMeaning(text);
     return similar.length > 0 ? similar : rows.map((row) => this.view(row));
+  }
+
+  /** Never calls an external service. Best match first. */
+  async specialtiesByTrigram(text: string): Promise<SpecialtyMatch[]> {
+    const { rows } = await this.db.execute<SpecialtyMatch>(sql`
+      select s.id, s.name, s.slug,
+        bool_or(unaccent(lower(term)) = unaccent(lower(${text}))) as exact,
+        max(similarity(unaccent(lower(term)), unaccent(lower(${text})))) as score
+      from specialties s
+      cross join lateral unnest(s.synonyms || array[s.name, s.slug]) as term
+      group by s.id
+      having max(similarity(unaccent(lower(term)), unaccent(lower(${text}))))
+        >= ${SPECIALTY_THRESHOLD}
+      order by exact desc, score desc, s.name
+      limit 5
+    `);
+    return rows;
   }
 
   /** The closest city that has an active clinic. */
@@ -47,23 +65,6 @@ export class MatchingService {
       limit 1
     `);
     return rows.at(0)?.city;
-  }
-
-  private async trigram(text: string): Promise<SpecialtyMatch[]> {
-    const { rows } = await this.db.execute<SpecialtyMatch>(sql`
-      select s.id, s.name, s.slug,
-        bool_or(unaccent(lower(term)) = unaccent(lower(${text}))) as exact
-      from specialties s
-      cross join lateral unnest(s.synonyms || array[s.name, s.slug]) as term
-      group by s.id
-      having max(similarity(unaccent(lower(term)), unaccent(lower(${text}))))
-        >= ${SPECIALTY_THRESHOLD}
-      order by exact desc,
-        max(similarity(unaccent(lower(term)), unaccent(lower(${text})))) desc,
-        s.name
-      limit 5
-    `);
-    return rows;
   }
 
   private async byMeaning(text: string) {

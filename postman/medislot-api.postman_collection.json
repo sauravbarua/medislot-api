@@ -121,6 +121,18 @@
               }
             }
           ]
+        },
+        {
+          "name": "Assistant search",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/assistant/search",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"message\": \"un dermatologue à Paris\" }"
+            }
+          }
         }
       ]
     },
