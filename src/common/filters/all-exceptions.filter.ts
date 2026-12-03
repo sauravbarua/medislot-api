@@ -8,6 +8,7 @@ import {
 import type { Response } from 'express';
 import { AppError } from '../errors/app-error.js';
 import { ERROR_CODES, type ErrorCode } from '../errors/error-codes.js';
+import { describeError } from '../logging/safe-error.js';
 
 const CODE_BY_STATUS: Record<number, ErrorCode> = {
   400: ERROR_CODES.VALIDATION_ERROR,
@@ -22,7 +23,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const error = this.toAppError(exception);
-    if (error.statusCode >= 500) this.logger.error(exception);
+    if (error.statusCode >= 500) this.logger.error(describeError(exception));
 
     host.switchToHttp().getResponse<Response>().status(error.statusCode).json({
       statusCode: error.statusCode,

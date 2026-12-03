@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # Reads the pnpm version from "packageManager".
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prettier --check .
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm exec madge --circular --extensions js dist
+      # Testcontainers starts real PostgreSQL and Redis on the runner.
+      - run: pnpm test:cov
+      - run: pnpm run audit
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_USER: medislot
+          POSTGRES_DB: medislot
+          # Throwaway database that exists only during this job.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U medislot -d medislot"
+          --health-interval 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t medislot-api:ci .
+      - name: No .env file in the image
+        run: docker run --rm medislot-api:ci sh -c 'test ! -e .env'
+      - name: Native bcrypt loads
+        run: docker run --rm medislot-api:ci node -e "require('bcrypt').hashSync('x', 4)"
+      - name: Migrations apply, then apply again
+        run: |
+          for run in 1 2; do
+            docker run --rm --network host \
+              -e DATABASE_URL=postgresql://medislot@localhost:5432/medislot \
+              medislot-api:ci node dist/database/migrate.js
+          done

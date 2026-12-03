@@ -21,6 +21,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run e2e",
     "test:concurrency": "vitest run booking-concurrency",
     "test:concurrency:repeat": "cross-env CONCURRENCY_RUNS=50 vitest run booking-concurrency",
@@ -30,6 +31,8 @@
     "db:studio": "pnpm build && drizzle-kit studio",
     "embeddings:sync": "pnpm build && node --env-file-if-exists=.env dist/modules/embeddings/embeddings-sync.js",
     "eval:search": "pnpm build && node --env-file-if-exists=.env dist/modules/embeddings/eval-search.js",
+    "openapi:export": "pnpm build && node --env-file-if-exists=.env dist/openapi-export.js",
+    "audit": "pnpm audit --audit-level=high",
     "docker:up": "docker compose -f compose.dev.yml up -d --wait",
     "docker:down": "docker compose -f compose.dev.yml down",
     "docker:logs": "docker compose -f compose.dev.yml logs -f",
@@ -72,6 +75,7 @@
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/supertest": "7.2.1",
+    "@vitest/coverage-v8": "4.1.12",
     "cross-env": "10.1.0",
     "drizzle-kit": "1.0.0-rc.6",
     "eslint": "^10.16.0",
@@ -86,7 +90,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "^8.74.0",
     "unplugin-swc": "2.0.0",
-    "vitest": "^4.1.12"
+    "vitest": "4.1.12"
   },
   "dependencies": {
     "@google/genai": "3.7.0",

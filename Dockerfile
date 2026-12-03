@@ -18,6 +18,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/src/database/migrations ./src/database/migrations
 COPY package.json ./
 USER node
 EXPOSE 4000
