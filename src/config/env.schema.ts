@@ -54,6 +54,9 @@ export const envSchema = z
     GOOGLE_CLIENT_SECRET: z.string().min(1),
     GOOGLE_REDIRECT_URI: z.url(),
     REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168),
+    CLOUDINARY_CLOUD_NAME: z.string().min(1),
+    CLOUDINARY_API_KEY: z.string().min(1),
+    CLOUDINARY_API_SECRET: z.string().min(1),
   })
   .superRefine((env, context) => {
     if (env.NODE_ENV === 'production' && env.ADMIN_PASSWORD.length < 12) {

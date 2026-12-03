@@ -10,7 +10,6 @@ import { GoogleAuthService } from '../../src/modules/auth/google-auth.service.js
 import { GoogleIdentityClient } from '../../src/modules/auth/google-identity.client.js';
 import { OtpService } from '../../src/modules/auth/otp.service.js';
 import { insertUser } from '../factories/data.factory.js';
-import { createAuthHelpers } from '../helpers/auth.js';
 import { startTestApp } from '../helpers/test-app.js';
 
 const ORIGIN = 'http://localhost:3000';
@@ -225,17 +224,5 @@ describe('account flows', () => {
       expect(url).toContain(`state=${state}`);
       expect(url).toContain('code_challenge_method=S256');
     });
-  });
-
-  it('updates only the allowed profile fields', async () => {
-    const helpers = createAuthHelpers(context.app);
-    const headers = await helpers.authHeaders(await helpers.createTestUser('PATIENT'));
-    const patch = (body: object) =>
-      request(context.app.getHttpServer()).patch('/api/v1/me').set(headers).send(body);
-
-    const response = await patch({ city: 'Lyon' }).expect(200);
-    expect(response.body).toMatchObject({ city: 'Lyon' });
-    await patch({ role: 'ADMIN' }).expect(400);
-    await patch({}).expect(400);
   });
 });

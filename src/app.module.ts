@@ -17,8 +17,11 @@ import { LoggingModule } from './config/logging.module.js';
 import { QueuesModule } from './infrastructure/queues/queues.module.js';
 import { AppointmentsModule } from './modules/appointments/appointments.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { ClinicsModule } from './modules/clinics/clinics.module.js';
+import { DoctorManagementModule } from './modules/doctors/doctor-management.module.js';
 import { DoctorsModule } from './modules/doctors/doctors.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { SpecialtiesModule } from './modules/specialties/specialties.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
 const ZodPipe = createZodValidationPipe({
@@ -48,6 +51,9 @@ const ZodPipe = createZodValidationPipe({
     UsersModule,
     HealthModule,
     DoctorsModule,
+    DoctorManagementModule,
+    SpecialtiesModule,
+    ClinicsModule,
     AppointmentsModule,
   ],
   providers: [

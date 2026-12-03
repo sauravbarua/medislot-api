@@ -104,4 +104,12 @@ export class AppConfig {
   get reminderHoursBefore(): number {
     return this.config.get('REMINDER_HOURS_BEFORE', { infer: true });
   }
+
+  get cloudinary() {
+    return {
+      cloudName: this.config.get('CLOUDINARY_CLOUD_NAME', { infer: true }),
+      apiKey: this.config.get('CLOUDINARY_API_KEY', { infer: true }),
+      apiSecret: this.config.get('CLOUDINARY_API_SECRET', { infer: true }),
+    };
+  }
 }

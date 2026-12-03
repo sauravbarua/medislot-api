@@ -14,6 +14,7 @@
     { "key": "adminPassword", "value": "" },
     { "key": "newEmail", "value": "new.patient@example.com" },
     { "key": "newPassword", "value": "" },
+    { "key": "newDoctorEmail", "value": "new.doctor@example.com" },
     { "key": "otpCode", "value": "" },
     { "key": "googleCode", "value": "" },
     { "key": "googleState", "value": "" },
@@ -21,6 +22,7 @@
     { "key": "doctorToken", "value": "" },
     { "key": "adminToken", "value": "" },
     { "key": "doctorId", "value": "" },
+    { "key": "newDoctorId", "value": "" },
     { "key": "appointmentId", "value": "" },
     { "key": "specialtyId", "value": "" },
     { "key": "clinicId", "value": "" },
@@ -57,7 +59,10 @@
           "  const role = match[1] === 'new patient' ? 'patient' : match[1];",
           "  pm.collectionVariables.set(role + 'Token', token);",
           "  if (role === 'doctor') pm.collectionVariables.set('doctorId', pm.response.json().user.doctorProfileId);",
-          "}"
+          "}",
+          "const stores = { 'Create specialty': 'specialtyId', 'Create clinic': 'clinicId', 'Create doctor': 'newDoctorId' };",
+          "const target = stores[pm.info.requestName];",
+          "if (target && pm.response.code === 201) pm.collectionVariables.set(target, pm.response.json().id);"
         ]
       }
     }
@@ -241,10 +246,12 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/me",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
-              "mode": "raw",
-              "raw": "{ \"city\": \"Lyon\", \"phone\": \"+33 6 00 00 00 00\" }"
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": [] },
+                { "key": "data", "type": "text", "value": "{ \"city\": \"Lyon\" }" }
+              ]
             }
           }
         },
@@ -304,6 +311,18 @@
         {
           "name": "My profile (doctor)",
           "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+        },
+        {
+          "name": "Update doctor profile",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/doctor/profile",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"bio\": \"Bonjour\", \"yearsOfExperience\": 8, \"languages\": [\"français\"] }"
+            }
+          }
         },
         {
           "name": "List rules",
@@ -412,6 +431,125 @@
         {
           "name": "My profile (admin)",
           "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+        },
+        {
+          "name": "Create specialty",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/specialties",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": [] },
+                {
+                  "key": "data",
+                  "type": "text",
+                  "value": "{ \"name\": \"Allergologue\", \"slug\": \"allergologie\", \"description\": \"Allergies.\", \"synonyms\": [\"allergo\"] }"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update specialty",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/admin/specialties/{{specialtyId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": [] },
+                {
+                  "key": "data",
+                  "type": "text",
+                  "value": "{ \"name\": \"Allergologue\", \"slug\": \"allergologie\", \"description\": \"Allergies et asthme.\", \"synonyms\": [\"allergo\"] }"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create clinic",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/clinics",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": [] },
+                {
+                  "key": "data",
+                  "type": "text",
+                  "value": "{ \"name\": \"Cabinet Test\", \"address\": \"1 rue du Test\", \"postalCode\": \"75001\", \"city\": \"Paris\", \"phone\": \"01 99 00 00 00\" }"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update clinic",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/admin/clinics/{{clinicId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": [] },
+                {
+                  "key": "data",
+                  "type": "text",
+                  "value": "{ \"name\": \"Cabinet Test\", \"address\": \"2 rue du Test\", \"postalCode\": \"75001\", \"city\": \"Paris\", \"phone\": \"01 99 00 00 00\" }"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create doctor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/doctors",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{newDoctorEmail}}\", \"firstName\": \"Nora\", \"lastName\": \"Blanc\", \"specialtyId\": \"{{specialtyId}}\", \"clinicId\": \"{{clinicId}}\" }"
+            }
+          }
+        },
+        {
+          "name": "List doctors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/doctors?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Deactivate doctor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/doctors/{{newDoctorId}}/deactivate"
+          }
+        },
+        {
+          "name": "Activate doctor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/doctors/{{newDoctorId}}/activate"
+          }
+        },
+        {
+          "name": "Delete specialty",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/specialties/{{specialtyId}}"
+          }
+        },
+        {
+          "name": "Delete clinic",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/clinics/{{clinicId}}"
+          }
         }
       ]
     }

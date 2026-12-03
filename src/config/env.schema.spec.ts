@@ -29,6 +29,9 @@ const valid = {
   GOOGLE_CLIENT_SECRET: 'client-secret',
   GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
   REMINDER_HOURS_BEFORE: '24',
+  CLOUDINARY_CLOUD_NAME: 'cloud',
+  CLOUDINARY_API_KEY: 'key',
+  CLOUDINARY_API_SECRET: 'secret',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
@@ -63,6 +66,7 @@ describe('env schema', () => {
     ['REDIS_URL', 'http://localhost:6379'],
     ['OTP_HMAC_SECRET', 'too-short'],
     ['REMINDER_HOURS_BEFORE', '0'],
+    ['CLOUDINARY_API_KEY', ''],
   ])('rejects an invalid %s', (name, value) => {
     expect(() => validateEnv({ ...valid, [name]: value })).toThrow(name);
   });

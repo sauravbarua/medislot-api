@@ -4,23 +4,22 @@ import { eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AppError } from '../../common/errors/app-error.js';
 import { ERROR_CODES } from '../../common/errors/error-codes.js';
+import type { UploadedImage } from '../../common/uploads/image.pipe.js';
 import {
   clinics,
   doctorProfiles,
   specialties,
   users,
 } from '../../database/schema/index.js';
-
-interface ProfileChanges {
-  firstName?: string;
-  lastName?: string;
-  phone?: string | null;
-  city?: string | null;
-}
+import { ImageStorage } from '../../infrastructure/storage/image-storage.service.js';
+import type { ProfileChanges } from './dto/update-profile.dto.js';
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+  constructor(
+    @InjectDrizzle() private readonly db: NodePgDatabase,
+    private readonly storage: ImageStorage,
+  ) {}
 
   /** The short user object returned by login. */
   async getSessionUser(userId: string) {
@@ -91,8 +90,15 @@ export class UsersService {
     return { ...user, doctorProfile: doctor ?? null };
   }
 
-  async updateProfile(userId: string, changes: ProfileChanges) {
-    await this.db.update(users).set(changes).where(eq(users.id, userId));
+  async updateProfile(userId: string, changes: ProfileChanges, image?: UploadedImage) {
+    const stored = image
+      ? await this.storage.upload(`medislot/users/${userId}`, image.buffer)
+      : {};
+    const update = { ...changes, ...stored };
+    if (Object.keys(update).length === 0) {
+      throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, 'Nothing to update');
+    }
+    await this.db.update(users).set(update).where(eq(users.id, userId));
     return this.getProfile(userId);
   }
 

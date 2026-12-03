@@ -1,9 +1,8 @@
-import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 const name = z.string().trim().min(1).max(80);
 
-const schema = z
+export const updateProfileSchema = z
   .strictObject({
     firstName: name,
     lastName: name,
@@ -14,7 +13,6 @@ const schema = z
       .nullable(),
     city: z.string().trim().min(1).max(80).nullable(),
   })
-  .partial()
-  .refine((value) => Object.keys(value).length > 0, 'nothing to update');
+  .partial();
 
-export class UpdateProfileDto extends createZodDto(schema) {}
+export type ProfileChanges = z.infer<typeof updateProfileSchema>;
