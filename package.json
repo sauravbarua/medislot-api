@@ -28,6 +28,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "pnpm build && node --env-file-if-exists=.env dist/database/seeds/seed.js",
     "db:studio": "pnpm build && drizzle-kit studio",
+    "embeddings:sync": "pnpm build && node --env-file-if-exists=.env dist/modules/embeddings/embeddings-sync.js",
+    "eval:search": "pnpm build && node --env-file-if-exists=.env dist/modules/embeddings/eval-search.js",
     "docker:up": "docker compose -f compose.dev.yml up -d --wait",
     "docker:down": "docker compose -f compose.dev.yml down",
     "docker:logs": "docker compose -f compose.dev.yml logs -f",
@@ -87,6 +89,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@google/genai": "3.7.0",
     "@nestjs/bullmq": "12.0.2",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",

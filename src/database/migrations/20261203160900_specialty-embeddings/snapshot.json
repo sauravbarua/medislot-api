@@ -1,0 +1,193 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d461e589-4c68-4112-867e-a5aa7d98371d",
+  "prevIds": [
+    "cae5d670-9730-4c8c-843a-95577af888db"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "specialty_embeddings"
+      ],
+      "writes": [
+        "s|tbl|public.specialty_embeddings",
+        "n|tbl|public.specialty_embeddings",
+        "e|tbl|public.specialty_embeddings",
+        "n|rel|public.specialty_embeddings",
+        "n|type|public.specialty_embeddings",
+        "n|rel|public.specialty_embeddings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "specialty_embeddings"
+      ],
+      "writes": [
+        "s|fk|public.specialty_embeddings.specialty_embeddings_specialty_id_specialties_id_fkey",
+        "n|fk|public.specialty_embeddings.specialty_embeddings_specialty_id_specialties_id_fkey",
+        "e|fk|public.specialty_embeddings.specialty_embeddings_specialty_id_specialties_id_fkey",
+        "n|con|public.specialty_embeddings.specialty_embeddings_specialty_id_specialties_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.specialty_embeddings",
+        "n|sch|public",
+        "n|tbl|public.specialties",
+        "n|sch|public",
+        "n|col|public.specialty_embeddings.specialty_id",
+        "n|col|public.specialties.id",
+        "e|uniqueness|public.specialties.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "specialty_embeddings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "specialty_embeddings",
+        "name": "specialty_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "specialty_embeddings",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "specialty_embeddings",
+        "name": "dimensions",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "specialty_embeddings",
+        "name": "content_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "specialty_embeddings",
+        "name": "embedding",
+        "type": "vector(768)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "specialty_embeddings",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "specialty_embeddings",
+        "name": "specialty_embeddings_specialty_id_specialties_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "specialty_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "specialties",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "specialty_embeddings",
+        "name": "specialty_embeddings_pkey",
+        "columns": [
+          "specialty_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

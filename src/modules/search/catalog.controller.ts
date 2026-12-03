@@ -1,5 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Public } from '../../common/decorators/public.decorator.js';
 import { CatalogService } from './catalog.service.js';
 import { SpecialtySearchQueryDto } from './dto/specialty-search-query.dto.js';
@@ -19,6 +20,8 @@ export class CatalogController {
     return this.catalog.specialties();
   }
 
+  // Stricter: each new query can call a paid API.
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Get('specialties/search')
   searchSpecialties(@Query() query: SpecialtySearchQueryDto) {
     return this.matching.specialties(query.q);

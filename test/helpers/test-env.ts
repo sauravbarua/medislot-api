@@ -31,6 +31,10 @@ export function setTestEnv(overrides: Record<string, string> = {}): void {
     CLOUDINARY_CLOUD_NAME: 'test-cloud',
     CLOUDINARY_API_KEY: 'test-key',
     CLOUDINARY_API_SECRET: 'test-secret',
+    GEMINI_API_KEY: '',
+    GEMINI_EMBEDDING_MODEL: 'gemini-embedding-2',
+    EMBEDDING_DIMENSIONS: '768',
+    SEMANTIC_SEARCH_ENABLED: 'false',
     ...overrides,
   });
 }

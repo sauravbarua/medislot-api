@@ -6,5 +6,6 @@ export * from './clinics.table.js';
 export * from './doctor-profiles.table.js';
 export * from './refresh-tokens.table.js';
 export * from './specialties.table.js';
+export * from './specialty-embeddings.table.js';
 export * from './user-role.enum.js';
 export * from './users.table.js';

@@ -32,6 +32,9 @@ const valid = {
   CLOUDINARY_CLOUD_NAME: 'cloud',
   CLOUDINARY_API_KEY: 'key',
   CLOUDINARY_API_SECRET: 'secret',
+  GEMINI_EMBEDDING_MODEL: 'gemini-embedding-2',
+  EMBEDDING_DIMENSIONS: '768',
+  SEMANTIC_SEARCH_ENABLED: 'false',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
@@ -43,6 +46,7 @@ describe('env schema', () => {
       SWAGGER_ENABLED: false,
       SMTP_PORT: 1025,
       REMINDER_HOURS_BEFORE: 24,
+      EMBEDDING_DIMENSIONS: 768,
       DEMO_PASSWORD: undefined,
       SMTP_USER: undefined,
     });
@@ -67,6 +71,7 @@ describe('env schema', () => {
     ['OTP_HMAC_SECRET', 'too-short'],
     ['REMINDER_HOURS_BEFORE', '0'],
     ['CLOUDINARY_API_KEY', ''],
+    ['EMBEDDING_DIMENSIONS', '1536'],
   ])('rejects an invalid %s', (name, value) => {
     expect(() => validateEnv({ ...valid, [name]: value })).toThrow(name);
   });
@@ -79,6 +84,12 @@ describe('env schema', () => {
 
   it('requires SMTP user and password together', () => {
     expect(() => validateEnv({ ...valid, SMTP_USER: 'someone' })).toThrow(/SMTP_PASS/);
+  });
+
+  it('requires a Gemini key only when semantic search is on', () => {
+    expect(() => validateEnv({ ...valid, SEMANTIC_SEARCH_ENABLED: 'true' })).toThrow(
+      /GEMINI_API_KEY/,
+    );
   });
 
   it('matches .env.example, except compose-only variables', () => {

@@ -1,7 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { AppConfig } from '../../config/app.config.js';
+import { SemanticSpecialtySearch } from '../embeddings/semantic-specialty-search.service.js';
 
 const SPECIALTY_THRESHOLD = 0.3;
 const CITY_THRESHOLD = 0.4;
@@ -16,29 +18,22 @@ type SpecialtyMatch = {
 /** Accent- and case-insensitive matching of free text to known values. */
 @Injectable()
 export class MatchingService {
-  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+  private readonly logger = new Logger(MatchingService.name);
 
-  /** Exact name, slug or synonym matches win; otherwise the closest by trigram. */
+  constructor(
+    @InjectDrizzle() private readonly db: NodePgDatabase,
+    private readonly semantic: SemanticSpecialtySearch,
+    private readonly config: AppConfig,
+  ) {}
+
+  /** Exact matches first, then meaning (when enabled), then trigram. */
   async specialties(text: string) {
-    const { rows } = await this.db.execute<SpecialtyMatch>(sql`
-      select s.id, s.name, s.slug,
-        bool_or(unaccent(lower(term)) = unaccent(lower(${text}))) as exact
-      from specialties s
-      cross join lateral unnest(s.synonyms || array[s.name, s.slug]) as term
-      group by s.id
-      having max(similarity(unaccent(lower(term)), unaccent(lower(${text}))))
-        >= ${SPECIALTY_THRESHOLD}
-      order by exact desc,
-        max(similarity(unaccent(lower(term)), unaccent(lower(${text})))) desc,
-        s.name
-      limit 5
-    `);
+    const rows = await this.trigram(text);
     const exact = rows.filter((row) => row.exact);
-    return (exact.length > 0 ? exact : rows).map(({ id, name, slug }) => ({
-      id,
-      name,
-      slug,
-    }));
+    if (exact.length > 0) return exact.map((row) => this.view(row));
+
+    const similar = await this.byMeaning(text);
+    return similar.length > 0 ? similar : rows.map((row) => this.view(row));
   }
 
   /** The closest city that has an active clinic. */
@@ -52,5 +47,37 @@ export class MatchingService {
       limit 1
     `);
     return rows.at(0)?.city;
+  }
+
+  private async trigram(text: string): Promise<SpecialtyMatch[]> {
+    const { rows } = await this.db.execute<SpecialtyMatch>(sql`
+      select s.id, s.name, s.slug,
+        bool_or(unaccent(lower(term)) = unaccent(lower(${text}))) as exact
+      from specialties s
+      cross join lateral unnest(s.synonyms || array[s.name, s.slug]) as term
+      group by s.id
+      having max(similarity(unaccent(lower(term)), unaccent(lower(${text}))))
+        >= ${SPECIALTY_THRESHOLD}
+      order by exact desc,
+        max(similarity(unaccent(lower(term)), unaccent(lower(${text})))) desc,
+        s.name
+      limit 5
+    `);
+    return rows;
+  }
+
+  private async byMeaning(text: string) {
+    if (!this.config.semanticSearchEnabled) return [];
+    try {
+      return await this.semantic.search(text);
+    } catch {
+      // The search text and the error are not logged.
+      this.logger.warn('Semantic search failed, using trigram matching');
+      return [];
+    }
+  }
+
+  private view({ id, name, slug }: SpecialtyMatch) {
+    return { id, name, slug };
   }
 }

@@ -8,6 +8,7 @@ import type { UploadedImage } from '../../common/uploads/image.pipe.js';
 import { doctorProfiles, specialties } from '../../database/schema/index.js';
 import { violatedUniqueConstraint } from '../../database/unique-violation.js';
 import { AssetsQueue } from '../../infrastructure/queues/assets.queue.js';
+import { EmbeddingsQueue } from '../../infrastructure/queues/embeddings.queue.js';
 import { ImageStorage } from '../../infrastructure/storage/image-storage.service.js';
 import type { SpecialtyData } from './dto/specialty.dto.js';
 
@@ -17,18 +18,23 @@ export class SpecialtiesService {
     @InjectDrizzle() private readonly db: NodePgDatabase,
     private readonly storage: ImageStorage,
     private readonly assets: AssetsQueue,
+    private readonly embeddings: EmbeddingsQueue,
   ) {}
 
   async create(data: SpecialtyData, image?: UploadedImage) {
     const [row] = await this.unique(this.db.insert(specialties).values(data).returning());
-    if (!image) return this.view(row);
-    try {
-      return await this.attach(row.id, image);
-    } catch (error) {
-      // No half-created specialty when the upload fails.
-      await this.db.delete(specialties).where(eq(specialties.id, row.id));
-      throw error;
+    let view = this.view(row);
+    if (image) {
+      try {
+        view = await this.attach(row.id, image);
+      } catch (error) {
+        // No half-created specialty when the upload fails.
+        await this.db.delete(specialties).where(eq(specialties.id, row.id));
+        throw error;
+      }
     }
+    await this.embeddings.add({ specialtyId: row.id });
+    return view;
   }
 
   async update(id: string, data: SpecialtyData, image?: UploadedImage) {
@@ -36,6 +42,7 @@ export class SpecialtiesService {
       this.db.update(specialties).set(data).where(eq(specialties.id, id)).returning(),
     );
     if (!row) throw this.notFound();
+    await this.embeddings.add({ specialtyId: id });
     return image ? this.attach(id, image) : this.view(row);
   }
 
@@ -48,6 +55,7 @@ export class SpecialtiesService {
     if (used) {
       throw new AppError(409, ERROR_CODES.IN_USE, 'Doctors use this specialty');
     }
+    // The embedding row is removed by the database cascade.
     const [row] = await this.db
       .delete(specialties)
       .where(eq(specialties.id, id))

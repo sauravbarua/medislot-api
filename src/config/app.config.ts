@@ -112,4 +112,16 @@ export class AppConfig {
       apiSecret: this.config.get('CLOUDINARY_API_SECRET', { infer: true }),
     };
   }
+
+  get gemini() {
+    return {
+      apiKey: this.config.get('GEMINI_API_KEY', { infer: true }) || undefined,
+      embeddingModel: this.config.get('GEMINI_EMBEDDING_MODEL', { infer: true }),
+      dimensions: this.config.get('EMBEDDING_DIMENSIONS', { infer: true }),
+    };
+  }
+
+  get semanticSearchEnabled(): boolean {
+    return this.config.get('SEMANTIC_SEARCH_ENABLED', { infer: true });
+  }
 }
