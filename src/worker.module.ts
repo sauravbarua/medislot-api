@@ -1,12 +1,36 @@
 import { Module } from '@nestjs/common';
+import { DrizzleModule } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { AppConfigModule } from './config/app-config.module.js';
+import { AppConfig } from './config/app.config.js';
 import { LoggingModule } from './config/logging.module.js';
 import { MailModule } from './infrastructure/mail/mail.module.js';
 import { QueuesModule } from './infrastructure/queues/queues.module.js';
+import { AppointmentMailer } from './modules/notifications/appointment-mailer.service.js';
+import { AppointmentNotifications } from './modules/notifications/appointment-notifications.service.js';
 import { EmailProcessor } from './modules/notifications/email.processor.js';
+import { HousekeepingProcessor } from './modules/notifications/housekeeping.processor.js';
+import { HousekeepingService } from './modules/notifications/housekeeping.service.js';
+import { ReminderProcessor } from './modules/notifications/reminder.processor.js';
 
 @Module({
-  imports: [AppConfigModule, LoggingModule, QueuesModule, MailModule],
-  providers: [EmailProcessor],
+  imports: [
+    AppConfigModule,
+    LoggingModule,
+    DrizzleModule.forRootAsync({
+      inject: [AppConfig],
+      useFactory: (config: AppConfig) => ({ drizzle, connection: config.databaseUrl }),
+    }),
+    QueuesModule,
+    MailModule,
+  ],
+  providers: [
+    AppointmentMailer,
+    AppointmentNotifications,
+    HousekeepingService,
+    EmailProcessor,
+    ReminderProcessor,
+    HousekeepingProcessor,
+  ],
 })
 export class WorkerModule {}

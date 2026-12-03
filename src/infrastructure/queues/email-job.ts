@@ -13,14 +13,18 @@ export interface AppointmentDetails {
   url: string;
 }
 
+export type AppointmentTemplate =
+  'appointment-confirmation' | 'appointment-cancellation' | 'appointment-reminder';
+
 export type EmailJob = Recipient &
   (
     | { template: 'verification-code' | 'password-reset-code'; code: string }
     | { template: 'doctor-welcome'; url: string }
-    | ({
-        template:
-          | 'appointment-confirmation'
-          | 'appointment-cancellation'
-          | 'appointment-reminder';
-      } & AppointmentDetails)
+    | ({ template: AppointmentTemplate } & AppointmentDetails)
   );
+
+/** Only the id is queued: the worker reads the appointment again before sending. */
+export interface AppointmentEmailJob {
+  template: AppointmentTemplate;
+  appointmentId: string;
+}

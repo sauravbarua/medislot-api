@@ -1,11 +1,17 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DateTime } from 'luxon';
 import type { BookingService } from '../../modules/appointments/booking.service.js';
 import type { PasswordService } from '../../modules/auth/password.service.js';
 import type { AvailabilityService } from '../../modules/availability/availability.service.js';
 import { daySlots } from '../../modules/availability/slot-grid.js';
-import { clinics, doctorProfiles, specialties, users } from '../schema/index.js';
+import {
+  appointments,
+  clinics,
+  doctorProfiles,
+  specialties,
+  users,
+} from '../schema/index.js';
 import { DEMO_DOCTORS, DEMO_PATIENTS } from './demo-people.seed-data.js';
 
 interface DemoSeed {
@@ -100,6 +106,15 @@ export async function seedDemoData(seed: DemoSeed): Promise<void> {
 
     const doctorId = doctorIds[index];
     const rules = await availability.listRules(doctorId);
-    await booking.book(patientId, doctorId, daySlots(rules, [], date, timeZone)[index]);
+    const { appointment } = await booking.book(
+      patientId,
+      doctorId,
+      daySlots(rules, [], date, timeZone)[index],
+    );
+    // Marked as sent, so the sweep never emails demo addresses.
+    await db
+      .update(appointments)
+      .set({ confirmationEmailSentAt: sql`now()`, reminderSentAt: sql`now()` })
+      .where(eq(appointments.id, appointment.id));
   }
 }

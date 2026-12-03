@@ -28,6 +28,7 @@ const valid = {
   GOOGLE_CLIENT_ID: 'client-id',
   GOOGLE_CLIENT_SECRET: 'client-secret',
   GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
+  REMINDER_HOURS_BEFORE: '24',
 };
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
@@ -38,6 +39,7 @@ describe('env schema', () => {
       PORT: 4000,
       SWAGGER_ENABLED: false,
       SMTP_PORT: 1025,
+      REMINDER_HOURS_BEFORE: 24,
       DEMO_PASSWORD: undefined,
       SMTP_USER: undefined,
     });
@@ -60,6 +62,7 @@ describe('env schema', () => {
     ['JWT_ACCESS_SECRET', 'too-short'],
     ['REDIS_URL', 'http://localhost:6379'],
     ['OTP_HMAC_SECRET', 'too-short'],
+    ['REMINDER_HOURS_BEFORE', '0'],
   ])('rejects an invalid %s', (name, value) => {
     expect(() => validateEnv({ ...valid, [name]: value })).toThrow(name);
   });

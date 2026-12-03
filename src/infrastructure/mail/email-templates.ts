@@ -49,7 +49,7 @@ function content(job: EmailJob, timeZone: string): Content {
           'Votre rendez-vous est confirmé.',
           ...appointmentLines(job, timeZone),
         ],
-        button: { label: 'Annuler le rendez-vous', url: job.url },
+        button: { label: 'Annuler le rendez-vous', url: job.url, danger: true },
       };
     case 'appointment-cancellation':
       return {

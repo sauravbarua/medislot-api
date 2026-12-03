@@ -100,4 +100,8 @@ export class AppConfig {
       redirectUri: this.config.get('GOOGLE_REDIRECT_URI', { infer: true }),
     };
   }
+
+  get reminderHoursBefore(): number {
+    return this.config.get('REMINDER_HOURS_BEFORE', { infer: true });
+  }
 }

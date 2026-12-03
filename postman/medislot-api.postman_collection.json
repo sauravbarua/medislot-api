@@ -72,7 +72,20 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/doctors/{{doctorId}}/slots?from={{slotsDate}}&to={{slotsDate}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const slots = Array.isArray(body) ? body : body.slots;",
+                  "if (slots && slots.length) pm.collectionVariables.set('slotStartsAt', slots[0].startsAt || slots[0]);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -233,6 +246,50 @@
               "mode": "raw",
               "raw": "{ \"city\": \"Lyon\", \"phone\": \"+33 6 00 00 00 00\" }"
             }
+          }
+        },
+        {
+          "name": "Book appointment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/appointments",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"doctorId\": \"{{doctorId}}\", \"startsAt\": \"{{slotStartsAt}}\", \"patientNote\": \"Première visite\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.collectionVariables.set('appointmentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My appointments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/appointments?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Get appointment",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "Cancel appointment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel"
           }
         }
       ]

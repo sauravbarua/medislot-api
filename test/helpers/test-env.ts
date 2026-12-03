@@ -27,6 +27,7 @@ export function setTestEnv(overrides: Record<string, string> = {}): void {
     GOOGLE_CLIENT_ID: 'test-client-id',
     GOOGLE_CLIENT_SECRET: 'test-client-secret',
     GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
+    REMINDER_HOURS_BEFORE: '24',
     ...overrides,
   });
 }

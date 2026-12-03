@@ -22,6 +22,17 @@ describe('email templates', () => {
     expect(email.text).toContain('mardi 12 janvier 2027 à 09:30');
     expect(email.html).toContain('Annuler le rendez-vous</a>');
     expect(email.html).toContain(appointment.url);
+    expect(email.html).toContain('background:#b91c1c');
+  });
+
+  it('keeps other buttons in the brand colour', () => {
+    const email = renderEmail(
+      { ...appointment, template: 'appointment-reminder' },
+      'Europe/Paris',
+    );
+
+    expect(email.html).toContain('background:#0f766e');
+    expect(email.html).not.toContain('#b91c1c');
   });
 
   it('escapes user text in HTML', () => {

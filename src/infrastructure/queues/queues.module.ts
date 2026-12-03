@@ -4,6 +4,7 @@ import { AppConfig } from '../../config/app.config.js';
 import { redisConnectionOptions } from '../redis/redis-connection-options.js';
 import { EmailQueue } from './email.queue.js';
 import { QUEUES } from './queue-names.js';
+import { ReminderQueue } from './reminder.queue.js';
 
 const DAY_SECONDS = 86_400;
 
@@ -23,7 +24,7 @@ const DAY_SECONDS = 86_400;
     }),
     BullModule.registerQueue(...Object.values(QUEUES).map((name) => ({ name }))),
   ],
-  providers: [EmailQueue],
-  exports: [BullModule, EmailQueue],
+  providers: [EmailQueue, ReminderQueue],
+  exports: [BullModule, EmailQueue, ReminderQueue],
 })
 export class QueuesModule {}
