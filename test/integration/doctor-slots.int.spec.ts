@@ -3,7 +3,11 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AvailabilityService } from '../../src/modules/availability/availability.service.js';
 import { SlotsService } from '../../src/modules/doctors/slots.service.js';
-import { insertAppointment, insertDoctor } from '../factories/data.factory.js';
+import {
+  insertAppointment,
+  insertDoctor,
+  moveToClosedClinic,
+} from '../factories/data.factory.js';
 import { startTestApp } from '../helpers/test-app.js';
 
 const monday = '2027-01-04';
@@ -44,6 +48,15 @@ describe('doctor slots', () => {
       '2027-01-04T08:30:00.000Z',
       '2027-01-04T09:30:00.000Z',
     ]);
+  });
+
+  it('offers no slots at an inactive clinic', async () => {
+    const doctor = await doctorWithMondayRule();
+    await moveToClosedClinic(context.db, doctor);
+
+    await expect(slots.getFreeSlots(doctor, monday, monday)).rejects.toMatchObject({
+      code: 'DOCTOR_INACTIVE',
+    });
   });
 
   it('answers publicly with ISO strings', async () => {

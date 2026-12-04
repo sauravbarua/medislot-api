@@ -6,7 +6,12 @@ import { DateTime } from 'luxon';
 import { AppError } from '../../common/errors/app-error.js';
 import { ERROR_CODES, type ErrorCode } from '../../common/errors/error-codes.js';
 import { AppConfig } from '../../config/app.config.js';
-import { appointments, doctorProfiles, users } from '../../database/schema/index.js';
+import {
+  appointments,
+  clinics,
+  doctorProfiles,
+  users,
+} from '../../database/schema/index.js';
 import { violatedUniqueConstraint } from '../../database/unique-violation.js';
 import { AvailabilityService } from '../availability/availability.service.js';
 import { isInBookingWindow } from '../availability/booking-window.js';
@@ -160,18 +165,29 @@ export class BookingService {
 
   private async lockBookableDoctor(tx: Transaction, doctorProfileId: string) {
     const [profile] = await tx
-      .select({ userId: doctorProfiles.userId, isActive: doctorProfiles.isActive })
+      .select({
+        userId: doctorProfiles.userId,
+        clinicId: doctorProfiles.clinicId,
+        isActive: doctorProfiles.isActive,
+      })
       .from(doctorProfiles)
       .where(eq(doctorProfiles.id, doctorProfileId))
       .for('share');
     if (!profile) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Doctor not found');
+
+    // Locked so the clinic cannot be deactivated before this booking commits.
+    const [clinic] = await tx
+      .select({ isActive: clinics.isActive })
+      .from(clinics)
+      .where(eq(clinics.id, profile.clinicId))
+      .for('share');
 
     // Read separately so the doctor's user row is not locked.
     const [user] = await tx
       .select({ bannedAt: users.bannedAt })
       .from(users)
       .where(eq(users.id, profile.userId));
-    if (!profile.isActive || user.bannedAt) {
+    if (!profile.isActive || user.bannedAt || !clinic.isActive) {
       throw this.conflict(ERROR_CODES.DOCTOR_INACTIVE, 'Doctor is not active');
     }
   }

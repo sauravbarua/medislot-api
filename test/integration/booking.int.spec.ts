@@ -4,6 +4,7 @@ import {
   insertDoctor,
   insertException,
   insertUser,
+  moveToClosedClinic,
 } from '../factories/data.factory.js';
 import { startBookingContext } from '../helpers/booking-context.js';
 
@@ -82,6 +83,17 @@ describe('BookingService', () => {
     await rejectsWith(
       context.booking.book(patient, doctor, context.slots[0]),
       'SLOT_NOT_AVAILABLE',
+    );
+  });
+
+  it('rejects a doctor at an inactive clinic', async () => {
+    const patient = await insertUser(context.db);
+    const doctor = await context.doctor();
+    await moveToClosedClinic(context.db, doctor);
+
+    await rejectsWith(
+      context.booking.book(patient, doctor, context.slots[0]),
+      'DOCTOR_INACTIVE',
     );
   });
 

@@ -5,7 +5,12 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AppError } from '../../common/errors/app-error.js';
 import { ERROR_CODES } from '../../common/errors/error-codes.js';
 import { AppConfig } from '../../config/app.config.js';
-import { appointments, doctorProfiles, users } from '../../database/schema/index.js';
+import {
+  appointments,
+  clinics,
+  doctorProfiles,
+  users,
+} from '../../database/schema/index.js';
 import { AvailabilityService } from '../availability/availability.service.js';
 import { isInBookingWindow } from '../availability/booking-window.js';
 import { daySlots } from '../availability/slot-grid.js';
@@ -60,13 +65,18 @@ export class SlotsService {
 
   private async assertBookableDoctor(doctorProfileId: string): Promise<void> {
     const [doctor] = await this.db
-      .select({ isActive: doctorProfiles.isActive, bannedAt: users.bannedAt })
+      .select({
+        isActive: doctorProfiles.isActive,
+        bannedAt: users.bannedAt,
+        clinicActive: clinics.isActive,
+      })
       .from(doctorProfiles)
       .innerJoin(users, eq(users.id, doctorProfiles.userId))
+      .innerJoin(clinics, eq(clinics.id, doctorProfiles.clinicId))
       .where(eq(doctorProfiles.id, doctorProfileId));
 
     if (!doctor) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Doctor not found');
-    if (!doctor.isActive || doctor.bannedAt) {
+    if (!doctor.isActive || doctor.bannedAt || !doctor.clinicActive) {
       throw new AppError(409, ERROR_CODES.DOCTOR_INACTIVE, 'Doctor is not active');
     }
   }

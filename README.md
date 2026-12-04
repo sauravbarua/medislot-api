@@ -293,7 +293,6 @@ Le service gratuit est donc réservé ici au développement local. En public : a
 - Après une déconnexion ou un changement de mot de passe, un jeton d'accès reste valable jusqu'à son expiration.
 - Les limites de débit globales sont en mémoire : une seule instance, remises à zéro au redémarrage.
 - Désactiver un médecin conserve ses rendez-vous futurs.
-- Les médecins d'un cabinet inactif sont masqués dans la recherche mais restent réservables par identifiant.
 - Un e-mail peut être envoyé deux fois après une panne du worker.
 - La liste des mots d'urgence est incomplète et n'a pas été validée médicalement.
 - Le seuil de similarité sémantique n'a pas été calibré.

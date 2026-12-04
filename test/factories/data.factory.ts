@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   appointments,
@@ -102,4 +103,26 @@ export async function insertAppointment(
     })
     .returning({ id: appointments.id });
   return appointment.id;
+}
+
+/** A separate clinic, so other tests keep an active one. */
+export async function moveToClosedClinic(
+  db: NodePgDatabase,
+  doctorProfileId: string,
+): Promise<void> {
+  const [clinic] = await db
+    .insert(clinics)
+    .values({
+      name: 'Cabinet fermé',
+      address: '1 rue du Test',
+      postalCode: '75001',
+      city: 'Paris',
+      phone: '01 99 00 00 00',
+      isActive: false,
+    })
+    .returning({ id: clinics.id });
+  await db
+    .update(doctorProfiles)
+    .set({ clinicId: clinic.id })
+    .where(eq(doctorProfiles.id, doctorProfileId));
 }

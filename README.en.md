@@ -293,7 +293,6 @@ So the unpaid service is used here for local development only. In public: enable
 - After logout or a password change, an access token stays valid until it expires.
 - Global rate limits are in memory: single instance, reset on restart.
 - Deactivating a doctor keeps their future appointments.
-- Doctors at an inactive clinic are hidden from search but can still be booked by id.
 - An email can be sent twice after a worker failure.
 - The emergency keyword list is incomplete and not medically reviewed.
 - The semantic similarity threshold has not been tuned.
