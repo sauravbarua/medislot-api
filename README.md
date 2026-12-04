@@ -2,7 +2,7 @@
 
 **Français** | [English](README.en.md)
 
-[![CI](https://github.com/sauravBarua/medislot-api/actions/workflows/ci.yml/badge.svg)](https://github.com/sauravBarua/medislot-api/actions/workflows/ci.yml)
+[![CI](https://github.com/sauravbarua/medislot-api/actions/workflows/ci.yml/badge.svg)](https://github.com/sauravbarua/medislot-api/actions/workflows/ci.yml)
 
 Medislot est une plateforme de prise de rendez-vous médicaux en français. Ce dépôt contient son API REST et son worker. Projet de portfolio : tous les cabinets et médecins de démonstration sont fictifs.
 
@@ -133,7 +133,7 @@ pnpm test:concurrency
 Prérequis : Node.js 26.13.1, pnpm 12.25.1, Docker. Les commandes sont écrites pour Git Bash.
 
 ```bash
-git clone https://github.com/sauravBarua/medislot-api.git
+git clone https://github.com/sauravbarua/medislot-api.git
 cd medislot-api
 pnpm install
 cp .env.example .env
