@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { eq } from 'drizzle-orm';
+import { asc, count, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AppError } from '../../common/errors/app-error.js';
 import { ERROR_CODES } from '../../common/errors/error-codes.js';
@@ -17,6 +17,18 @@ export class ClinicsService {
     private readonly storage: ImageStorage,
     private readonly assets: AssetsQueue,
   ) {}
+
+  /** Includes inactive clinics, so an admin can reactivate them. */
+  async list(page: number, pageSize: number) {
+    const rows = await this.db
+      .select()
+      .from(clinics)
+      .orderBy(asc(clinics.city), asc(clinics.name), asc(clinics.id))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+    const [{ total }] = await this.db.select({ total: count() }).from(clinics);
+    return { items: rows.map((row) => this.view(row)), page, pageSize, total };
+  }
 
   async create(data: ClinicData, image?: UploadedImage) {
     const [row] = await this.db.insert(clinics).values(data).returning();

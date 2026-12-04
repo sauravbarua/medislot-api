@@ -4,33 +4,114 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
-    { "key": "origin", "value": "http://localhost:3000" },
-    { "key": "patientEmail", "value": "demo.patient1@example.com" },
-    { "key": "patientPassword", "value": "" },
-    { "key": "doctorEmail", "value": "demo.doctor01@example.com" },
-    { "key": "doctorPassword", "value": "" },
-    { "key": "adminEmail", "value": "" },
-    { "key": "adminPassword", "value": "" },
-    { "key": "newEmail", "value": "new.patient@example.com" },
-    { "key": "newPassword", "value": "" },
-    { "key": "newDoctorEmail", "value": "new.doctor@example.com" },
-    { "key": "otpCode", "value": "" },
-    { "key": "googleCode", "value": "" },
-    { "key": "googleState", "value": "" },
-    { "key": "patientToken", "value": "" },
-    { "key": "doctorToken", "value": "" },
-    { "key": "adminToken", "value": "" },
-    { "key": "doctorId", "value": "" },
-    { "key": "newDoctorId", "value": "" },
-    { "key": "appointmentId", "value": "" },
-    { "key": "specialtyId", "value": "" },
-    { "key": "clinicId", "value": "" },
-    { "key": "slotStartsAt", "value": "" },
-    { "key": "slotsDate", "value": "" },
-    { "key": "ruleId", "value": "" },
-    { "key": "exceptionId", "value": "" },
-    { "key": "exceptionDate", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "patientEmail",
+      "value": "demo.patient1@example.com"
+    },
+    {
+      "key": "patientPassword",
+      "value": ""
+    },
+    {
+      "key": "doctorEmail",
+      "value": "demo.doctor01@example.com"
+    },
+    {
+      "key": "doctorPassword",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "newEmail",
+      "value": "new.patient@example.com"
+    },
+    {
+      "key": "newPassword",
+      "value": ""
+    },
+    {
+      "key": "newDoctorEmail",
+      "value": "new.doctor@example.com"
+    },
+    {
+      "key": "otpCode",
+      "value": ""
+    },
+    {
+      "key": "googleCode",
+      "value": ""
+    },
+    {
+      "key": "googleState",
+      "value": ""
+    },
+    {
+      "key": "patientToken",
+      "value": ""
+    },
+    {
+      "key": "doctorToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "doctorId",
+      "value": ""
+    },
+    {
+      "key": "newDoctorId",
+      "value": ""
+    },
+    {
+      "key": "appointmentId",
+      "value": ""
+    },
+    {
+      "key": "specialtyId",
+      "value": ""
+    },
+    {
+      "key": "clinicId",
+      "value": ""
+    },
+    {
+      "key": "slotStartsAt",
+      "value": ""
+    },
+    {
+      "key": "slotsDate",
+      "value": ""
+    },
+    {
+      "key": "ruleId",
+      "value": ""
+    },
+    {
+      "key": "exceptionId",
+      "value": ""
+    },
+    {
+      "key": "exceptionDate",
+      "value": ""
+    }
   ],
   "event": [
     {
@@ -74,10 +155,19 @@
     {
       "name": "Public",
       "item": [
-        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
         {
           "name": "Specialties",
-          "request": { "method": "GET", "url": "{{baseUrl}}/specialties" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/specialties"
+          }
         },
         {
           "name": "Search specialties",
@@ -88,9 +178,18 @@
         },
         {
           "name": "Clinics",
-          "request": { "method": "GET", "url": "{{baseUrl}}/clinics" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clinics"
+          }
         },
-        { "name": "Cities", "request": { "method": "GET", "url": "{{baseUrl}}/cities" } },
+        {
+          "name": "Cities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cities"
+          }
+        },
         {
           "name": "Search doctors",
           "request": {
@@ -100,7 +199,10 @@
         },
         {
           "name": "Doctor profile",
-          "request": { "method": "GET", "url": "{{baseUrl}}/doctors/{{doctorId}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors/{{doctorId}}"
+          }
         },
         {
           "name": "Doctor slots",
@@ -127,7 +229,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/assistant/search",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"message\": \"un dermatologue à Paris\" }"
@@ -144,7 +251,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"email\": \"{{patientEmail}}\", \"password\": \"{{patientPassword}}\" }"
@@ -156,7 +268,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"email\": \"{{doctorEmail}}\", \"password\": \"{{doctorPassword}}\" }"
@@ -168,7 +285,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\" }"
@@ -180,7 +302,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/sign-up",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"email\": \"{{newEmail}}\", \"password\": \"{{newPassword}}\", \"firstName\": \"Nina\", \"lastName\": \"Test\", \"confirmsAdult\": true }"
@@ -192,7 +319,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/verify-email",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"email\": \"{{newEmail}}\", \"code\": \"{{otpCode}}\" }"
@@ -204,7 +336,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"email\": \"{{newEmail}}\", \"password\": \"{{newPassword}}\" }"
@@ -216,8 +353,16 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/resend-verification",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ \"email\": \"{{newEmail}}\" }" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{newEmail}}\" }"
+            }
           }
         },
         {
@@ -225,8 +370,16 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/forgot-password",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ \"email\": \"{{newEmail}}\" }" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{newEmail}}\" }"
+            }
           }
         },
         {
@@ -234,7 +387,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/reset-password",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"email\": \"{{newEmail}}\", \"code\": \"{{otpCode}}\", \"password\": \"{{newPassword}}\" }"
@@ -246,8 +404,16 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/google/start",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ \"confirmsAdult\": true }" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"confirmsAdult\": true }"
+            }
           }
         },
         {
@@ -255,7 +421,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/google/callback",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"code\": \"{{googleCode}}\", \"state\": \"{{googleState}}\" }"
@@ -264,11 +435,17 @@
         },
         {
           "name": "Refresh",
-          "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh" }
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh"
+          }
         },
         {
           "name": "Logout",
-          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
         }
       ]
     },
@@ -276,12 +453,21 @@
       "name": "Patient",
       "auth": {
         "type": "bearer",
-        "bearer": [{ "key": "token", "value": "{{patientToken}}", "type": "string" }]
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{patientToken}}",
+            "type": "string"
+          }
+        ]
       },
       "item": [
         {
           "name": "My profile (patient)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/me"
+          }
         },
         {
           "name": "Update my profile",
@@ -291,8 +477,16 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "image", "type": "file", "src": [] },
-                { "key": "data", "type": "text", "value": "{ \"city\": \"Lyon\" }" }
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "data",
+                  "type": "text",
+                  "value": "{ \"city\": \"Lyon\" }"
+                }
               ]
             }
           }
@@ -302,7 +496,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/appointments",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"doctorId\": \"{{doctorId}}\", \"startsAt\": \"{{slotStartsAt}}\", \"patientNote\": \"Première visite\" }"
@@ -347,19 +546,33 @@
       "name": "Doctor",
       "auth": {
         "type": "bearer",
-        "bearer": [{ "key": "token", "value": "{{doctorToken}}", "type": "string" }]
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{doctorToken}}",
+            "type": "string"
+          }
+        ]
       },
       "item": [
         {
           "name": "My profile (doctor)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/me"
+          }
         },
         {
           "name": "Update doctor profile",
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/doctor/profile",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"bio\": \"Bonjour\", \"yearsOfExperience\": 8, \"languages\": [\"français\"] }"
@@ -375,18 +588,29 @@
         },
         {
           "name": "Dashboard",
-          "request": { "method": "GET", "url": "{{baseUrl}}/doctor/dashboard" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctor/dashboard"
+          }
         },
         {
           "name": "List rules",
-          "request": { "method": "GET", "url": "{{baseUrl}}/doctor/availability/rules" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctor/availability/rules"
+          }
         },
         {
           "name": "Create rule (Saturday)",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/doctor/availability/rules",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"weekday\": 6, \"startTime\": \"09:00\", \"endTime\": \"12:00\" }"
@@ -409,7 +633,12 @@
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/doctor/availability/rules/{{ruleId}}",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"weekday\": 6, \"startTime\": \"09:00\", \"endTime\": \"13:00\" }"
@@ -435,7 +664,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/doctor/availability/exceptions",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"date\": \"{{exceptionDate}}\", \"reason\": \"Congé\" }"
@@ -458,7 +692,12 @@
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/doctor/availability/exceptions/{{exceptionId}}",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"date\": \"{{exceptionDate}}\", \"startTime\": \"09:00\", \"endTime\": \"10:00\", \"reason\": \"Formation\" }"
@@ -478,16 +717,28 @@
       "name": "Admin",
       "auth": {
         "type": "bearer",
-        "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
       },
       "item": [
         {
           "name": "My profile (admin)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/me"
+          }
         },
         {
           "name": "Stats",
-          "request": { "method": "GET", "url": "{{baseUrl}}/admin/stats" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/stats"
+          }
         },
         {
           "name": "Create specialty",
@@ -497,7 +748,11 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "image", "type": "file", "src": [] },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
                 {
                   "key": "data",
                   "type": "text",
@@ -515,7 +770,11 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "image", "type": "file", "src": [] },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
                 {
                   "key": "data",
                   "type": "text",
@@ -526,6 +785,13 @@
           }
         },
         {
+          "name": "List clinics (admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/clinics?page=1&pageSize=50"
+          }
+        },
+        {
           "name": "Create clinic",
           "request": {
             "method": "POST",
@@ -533,7 +799,11 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "image", "type": "file", "src": [] },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
                 {
                   "key": "data",
                   "type": "text",
@@ -551,7 +821,11 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "image", "type": "file", "src": [] },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
                 {
                   "key": "data",
                   "type": "text",
@@ -566,7 +840,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/admin/doctors",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{ \"email\": \"{{newDoctorEmail}}\", \"firstName\": \"Nora\", \"lastName\": \"Blanc\", \"specialtyId\": \"{{specialtyId}}\", \"clinicId\": \"{{clinicId}}\" }"

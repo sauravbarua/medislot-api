@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { RedisContainer } from '@testcontainers/redis';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { configureApp } from '../../src/configure-app.js';
+import { ResponseContractInterceptor } from './response-contract.interceptor.js';
 import { startTestDatabase } from './test-database.js';
 import { setTestEnv } from './test-env.js';
 
@@ -18,6 +19,7 @@ export async function startTestApp() {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
+  app.useGlobalInterceptors(new ResponseContractInterceptor());
   await app.init();
 
   return {
