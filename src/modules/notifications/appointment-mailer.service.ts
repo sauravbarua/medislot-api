@@ -28,6 +28,7 @@ export class AppointmentMailer {
       .select({
         status: appointments.status,
         startsAt: appointments.startsAt,
+        endsAt: appointments.endsAt,
         confirmedAt: appointments.confirmationEmailSentAt,
         remindedAt: appointments.reminderSentAt,
         to: users.email,
@@ -63,6 +64,7 @@ export class AppointmentMailer {
       firstName: row.firstName,
       doctorName: `Dr ${row.doctorFirstName} ${row.doctorLastName}`,
       startsAt: row.startsAt.toISOString(),
+      endsAt: row.endsAt.toISOString(),
       clinicName: row.clinicName,
       clinicAddress: `${row.address}, ${row.postalCode} ${row.city}`,
       url: `${this.config.webOrigin}/patient/appointments/${appointmentId}`,

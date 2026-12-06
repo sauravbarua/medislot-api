@@ -8,6 +8,7 @@ interface Recipient {
 export interface AppointmentDetails {
   doctorName: string;
   startsAt: string;
+  endsAt: string;
   clinicName: string;
   clinicAddress: string;
   url: string;

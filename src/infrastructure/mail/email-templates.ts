@@ -1,18 +1,38 @@
 import { DateTime } from 'luxon';
 import type { AppointmentDetails, EmailJob } from '../queues/email-job.js';
-import { type EmailBody, emailLayout } from './email-layout.js';
+import { type AppointmentCard, type EmailBody, emailLayout } from './email-layout.js';
 
 type Content = Omit<EmailBody, 'firstName'> & { subject: string };
 
-function appointmentLines(details: AppointmentDetails, timeZone: string): string[] {
-  const when = DateTime.fromISO(details.startsAt, { zone: timeZone })
-    .setLocale('fr')
-    .toFormat("cccc d LLLL yyyy 'à' HH:mm");
-  return [
-    `Médecin : ${details.doctorName}`,
-    `Date : ${when}`,
-    `Lieu : ${details.clinicName}, ${details.clinicAddress}`,
-  ];
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+// A link that opens Google Calendar with the appointment filled in.
+function calendarUrl(details: AppointmentDetails): string {
+  const stamp = (iso: string) =>
+    DateTime.fromISO(iso, { zone: 'utc' }).toFormat("yyyyLLdd'T'HHmmss'Z'");
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Rendez-vous avec ${details.doctorName}`,
+    dates: `${stamp(details.startsAt)}/${stamp(details.endsAt)}`,
+    location: `${details.clinicName}, ${details.clinicAddress}`,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function appointmentCard(
+  details: AppointmentDetails,
+  timeZone: string,
+  heading: string,
+): AppointmentCard {
+  const start = DateTime.fromISO(details.startsAt, { zone: timeZone }).setLocale('fr');
+  return {
+    heading,
+    date: capitalize(start.toFormat('cccc d LLLL yyyy')),
+    time: start.toFormat('HH:mm'),
+    doctor: details.doctorName,
+    place: `${details.clinicName}, ${details.clinicAddress}`,
+    detailsUrl: details.url,
+  };
 }
 
 function content(job: EmailJob, timeZone: string): Content {
@@ -45,29 +65,27 @@ function content(job: EmailJob, timeZone: string): Content {
     case 'appointment-confirmation':
       return {
         subject: 'Medislot : rendez-vous confirmé',
-        paragraphs: [
-          'Votre rendez-vous est confirmé.',
-          ...appointmentLines(job, timeZone),
-        ],
-        button: { label: 'Annuler le rendez-vous', url: job.url, danger: true },
+        paragraphs: [],
+        card: {
+          ...appointmentCard(job, timeZone, 'Votre rendez-vous est confirmé'),
+          calendarUrl: calendarUrl(job),
+          cancelUrl: job.url,
+        },
       };
     case 'appointment-cancellation':
       return {
         subject: 'Medislot : rendez-vous annulé',
-        paragraphs: [
-          'Votre rendez-vous a été annulé.',
-          ...appointmentLines(job, timeZone),
-        ],
-        button: { label: 'Voir le rendez-vous', url: job.url },
+        paragraphs: [],
+        card: appointmentCard(job, timeZone, 'Votre rendez-vous est annulé'),
       };
     case 'appointment-reminder':
       return {
         subject: 'Medislot : rappel de votre rendez-vous',
-        paragraphs: [
-          'Rappel de votre prochain rendez-vous.',
-          ...appointmentLines(job, timeZone),
-        ],
-        button: { label: 'Voir le rendez-vous', url: job.url },
+        paragraphs: [],
+        card: {
+          ...appointmentCard(job, timeZone, 'Rappel de votre rendez-vous'),
+          cancelUrl: job.url,
+        },
       };
   }
 }
