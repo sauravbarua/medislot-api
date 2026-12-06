@@ -177,6 +177,8 @@ pnpm docker:build   # medislot-api:local
 
 Dans cette image : `node dist/main.js` (API), `node dist/worker.js` (worker), `node dist/database/migrate.js` (migrations). Aucun secret n'est inclus.
 
+Sur la branche `main`, la CI publie l'image sur `ghcr.io/sauravbarua/medislot-api` (étiquettes `sha-<commit>` et `latest`), une fois les tests passés. Le déploiement sur le VPS est décrit dans le dépôt `medislot-deploy`.
+
 ## Variables d'environnement
 
 L'API refuse de démarrer si une variable est absente ou invalide.

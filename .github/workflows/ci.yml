@@ -61,3 +61,25 @@ jobs:
               -e DATABASE_URL=postgresql://medislot@localhost:5432/medislot \
               medislot-api:ci node dist/database/migrate.js
           done
+
+  publish:
+    needs: [checks, image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and push to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # GHCR names must be lowercase, and the owner name has capital letters.
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/medislot-api"
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            -t "$image:sha-${GITHUB_SHA::7}" -t "$image:latest" .
+          docker push --all-tags "$image"
