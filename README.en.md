@@ -8,7 +8,7 @@ Medislot is a French-language platform for booking doctor appointments. This rep
 
 **Stack:** TypeScript, Node.js, NestJS, PostgreSQL (pgvector), Drizzle ORM, Redis, BullMQ, Zod, Vitest, Testcontainers, Docker, GitHub Actions.
 
-The web app is not built yet and nothing is deployed.
+The web app is in the [medislot-web](https://github.com/sauravbarua/medislot-web) repository. Nothing is deployed yet.
 
 ## Highlights
 
@@ -33,7 +33,7 @@ The worker sends the emails (codes, confirmation, cancellation, reminder).
 
 ```mermaid
 flowchart LR
-  client["Client (web to come, Postman)"] --> api["NestJS API"]
+  client["Web app, Postman"] --> api["NestJS API"]
   api --> db[("PostgreSQL + pgvector")]
   api --> redis[("Redis")]
   redis --> worker["BullMQ worker"]

@@ -8,7 +8,7 @@ Medislot est une plateforme de prise de rendez-vous médicaux en français. Ce d
 
 **Technologies :** TypeScript, Node.js, NestJS, PostgreSQL (pgvector), Drizzle ORM, Redis, BullMQ, Zod, Vitest, Testcontainers, Docker, GitHub Actions.
 
-L'application web n'est pas encore développée et rien n'est déployé.
+L'application web est dans le dépôt [medislot-web](https://github.com/sauravbarua/medislot-web). Rien n'est encore déployé.
 
 ## Points forts
 
@@ -33,7 +33,7 @@ Les e-mails (codes, confirmation, annulation, rappel) sont envoyés par le worke
 
 ```mermaid
 flowchart LR
-  client["Client (web à venir, Postman)"] --> api["API NestJS"]
+  client["Application web, Postman"] --> api["API NestJS"]
   api --> db[("PostgreSQL + pgvector")]
   api --> redis[("Redis")]
   redis --> worker["Worker BullMQ"]
