@@ -8,7 +8,7 @@ Medislot est une plateforme de prise de rendez-vous médicaux en français. Ce d
 
 **Technologies :** TypeScript, Node.js, NestJS, PostgreSQL (pgvector), Drizzle ORM, Redis, BullMQ, Zod, Vitest, Testcontainers, Docker, GitHub Actions.
 
-L'application web est dans le dépôt [medislot-web](https://github.com/sauravbarua/medislot-web). Rien n'est encore déployé.
+L'application web est dans le dépôt [medislot-web](https://github.com/sauravbarua/medislot-web). Démo en ligne : https://medislot.duckdns.org. Le déploiement est décrit dans le dépôt [medislot-deploy](https://github.com/sauravbarua/medislot-deploy).
 
 ## Points forts
 

@@ -8,7 +8,7 @@ Medislot is a French-language platform for booking doctor appointments. This rep
 
 **Stack:** TypeScript, Node.js, NestJS, PostgreSQL (pgvector), Drizzle ORM, Redis, BullMQ, Zod, Vitest, Testcontainers, Docker, GitHub Actions.
 
-The web app is in the [medislot-web](https://github.com/sauravbarua/medislot-web) repository. Nothing is deployed yet.
+The web app is in the [medislot-web](https://github.com/sauravbarua/medislot-web) repository. Live demo: https://medislot.duckdns.org. Deployment is described in the [medislot-deploy](https://github.com/sauravbarua/medislot-deploy) repository.
 
 ## Highlights
 
